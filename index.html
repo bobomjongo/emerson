@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EMERSØN">
+<meta name="theme-color" content="#0d0818">
+<meta name="mobile-web-app-capable" content="yes">
+<title>EMERSØN</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Playfair+Display:ital,wght@1,400;1,700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0818;--bg2:#130f22;--pink:#e8619a;--lilac:#c9a8e8;--cream:#fdf4ff;
+  --teal:#00d4aa;--gold:#f0c040;--red:#ef4444;--green:#22c55e;
+  --card:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+  --muted:rgba(255,255,255,.35);--soft:rgba(255,255,255,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--cream);font-family:'Syne',sans-serif;}
+
+/* LAYOUT */
+#shell{display:flex;flex-direction:column;height:100%;}
+#topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:rgba(13,8,24,.85);backdrop-filter:blur(20px);flex-shrink:0;position:relative;z-index:50;}
+#main{flex:1;overflow:hidden;position:relative;}
+.view{position:absolute;inset:0;overflow-y:auto;padding:16px 16px 80px;display:none;}
+.view.active{display:block;}
+#navbar{position:fixed;bottom:0;left:0;right:0;height:60px;background:rgba(13,8,24,.96);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;align-items:stretch;z-index:50;}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all .2s;border:none;background:none;color:var(--muted);font-size:.95rem;}
+.nav-tab .nl{font-family:'Space Mono',monospace;font-size:.32rem;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s;}
+.nav-tab.on{color:var(--pink);}
+.nav-tab.on .nl{color:var(--pink);}
+body.mj .nav-tab.on{color:var(--teal);}
+body.mj .nav-tab.on .nl{color:var(--teal);}
+
+/* MODE PILL */
+#modepill{display:flex;gap:2px;background:rgba(255,255,255,.06);border-radius:20px;padding:3px;border:1px solid var(--border);}
+.mpb{padding:5px 12px;border-radius:16px;font-family:'Space Mono',monospace;font-size:.45rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;background:transparent;color:var(--muted);}
+.mpb.on-e{background:linear-gradient(135deg,var(--pink),#7b4fa6);color:#fff;}
+.mpb.on-m{background:linear-gradient(135deg,var(--teal),#4a9eff);color:#fff;}
+
+/* TOP BRAND */
+.brand-name{font-weight:800;font-size:.85rem;letter-spacing:4px;color:var(--pink);transition:color .4s;}
+body.mj .brand-name{color:var(--teal);}
+.brand-sub{font-family:'Space Mono',monospace;font-size:.38rem;letter-spacing:2px;color:var(--muted);}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.card+.card{margin-top:10px;}
+.mcard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;}
+
+/* TYPOGRAPHY */
+.sec-label{font-family:'Space Mono',monospace;font-size:.42rem;letter-spacing:5px;text-transform:uppercase;color:var(--lilac);margin-bottom:6px;display:block;}
+body.mj .sec-label{color:var(--teal);}
+.sec-title{font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;font-weight:700;margin-bottom:12px;}
+body.mj .sec-title{font-family:'Syne',sans-serif;font-style:normal;font-weight:800;font-size:1.4rem;}
+.row-label{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:4px;}
+
+/* INPUTS */
+.inp{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--cream);font-size:12px;outline:none;width:100%;font-family:'Syne',sans-serif;transition:border-color .2s;}
+.inp:focus{border-color:rgba(232,97,154,.5);}
+body.mj .inp:focus{border-color:rgba(0,212,170,.5);}
+.inp::placeholder{color:rgba(255,255,255,.2);}
+textarea.inp{resize:none;min-height:70px;line-height:1.6;}
+select.inp{cursor:pointer;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:20px;font-family:'Space Mono',monospace;font-size:.45rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .25s;}
+.btn-e{background:linear-gradient(135deg,var(--pink),#7b4fa6);color:#fff;}
+.btn-m{background:linear-gradient(135deg,var(--teal),#4a9eff);color:#000;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--soft);}
+.btn-sm{padding:6px 12px;font-size:.4rem;}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+/* PROGRESS */
+.pbar{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;transition:width .8s;}
+
+/* TAG */
+.tag{display:inline-block;font-family:'Space Mono',monospace;font-size:.4rem;letter-spacing:2px;text-transform:uppercase;padding:2px 8px;border-radius:20px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(30,15,50,.98);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:8px 18px;font-family:'Space Mono',monospace;font-size:.42rem;letter-spacing:2px;text-transform:uppercase;opacity:0;transition:all .35s;z-index:200;white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* STAT TILE */
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+.stat-val{font-weight:800;font-size:1.2rem;color:var(--teal);}
+.stat-lbl{font-family:'Space Mono',monospace;font-size:.36rem;letter-spacing:2px;color:var(--muted);margin-top:2px;}
+
+/* EQ bars for player */
+.eq{display:none;gap:1.5px;align-items:flex-end;height:12px;}
+.trow.playing .eq{display:flex;}.trow.playing .tnum{display:none;}
+.eqb{width:2.5px;border-radius:1px;background:var(--pink);animation:eqB .6s ease-in-out infinite alternate;}
+.eqb:nth-child(2){animation-delay:.12s;}.eqb:nth-child(3){animation-delay:.25s;}.eqb:nth-child(4){animation-delay:.06s;}
+@keyframes eqB{0%{height:2px;opacity:.4}100%{height:12px;opacity:1}}
+
+/* TRACK ROW */
+.trow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background .2s;}
+.trow:hover,.trow.playing{background:rgba(255,255,255,.05);}
+.trow.playing .tname{color:var(--pink);}
+.tnum{font-family:'Space Mono',monospace;font-size:.5rem;color:var(--muted);width:16px;text-align:center;flex-shrink:0;}
+.tname{font-family:'Playfair Display',serif;font-style:italic;font-size:.92rem;flex:1;}
+.tmeta{font-size:10px;color:var(--muted);}
+.tplay{width:24px;height:24px;border-radius:50%;background:rgba(232,97,154,.12);border:1px solid rgba(232,97,154,.2);display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;transition:all .2s;}
+.trow:hover .tplay{background:var(--pink);border-color:var(--pink);color:#fff;}
+
+/* PLAYER BAR */
+#pbar{position:fixed;bottom:60px;left:0;right:0;z-index:40;background:rgba(13,8,24,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(232,97,154,.15);display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;transform:translateY(100%);opacity:0;transition:all .3s;}
+#pbar.show{transform:none;opacity:1;}
+.pb-info{display:flex;flex-direction:column;min-width:90px;max-width:130px;}
+.pb-ep{font-family:'Space Mono',monospace;font-size:.38rem;letter-spacing:3px;color:var(--lilac);}
+.pb-track{font-size:.78rem;font-style:italic;font-family:'Playfair Display',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pb-ctrls{display:flex;align-items:center;gap:6px;}
+.pb-btn{background:none;border:none;color:var(--lilac);font-size:.8rem;cursor:pointer;padding:4px;}
+.pb-btn:hover{color:var(--pink);}
+.pb-play{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--pink),#7b4fa6);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pb-prog{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);-webkit-appearance:none;appearance:none;cursor:pointer;}
+.pb-prog::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:8px;border-radius:50%;background:var(--pink);}
+.pb-prog::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--pink) var(--pv,0%),rgba(255,255,255,.1) var(--pv,0%));}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;animation:fadeIn .2s;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;}
+.modal-close{float:right;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* FOLDER */
+.folder-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;cursor:pointer;transition:all .2s;}
+.folder-row:hover{background:rgba(255,255,255,.07);}
+
+/* TASK */
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;cursor:pointer;transition:all .2s;}
+.task-item:hover{background:rgba(255,255,255,.06);}
+.task-cb{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,.2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s;}
+.task-cb.done{background:var(--teal);border-color:var(--teal);color:#000;}
+
+/* GOAL */
+.goal-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;}
+
+/* STOCK ROW */
+.stock-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.stock-row:last-child{border-bottom:none;}
+
+/* NOTIF DOT */
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--pink);position:absolute;top:0;right:-2px;animation:notifPulse 2s infinite;}
+@keyframes notifPulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ART GRID */
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.art-thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;}
+.art-thumb img{width:100%;height:100%;object-fit:cover;}
+.art-thumb-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;}
+.art-thumb-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);padding:4px 6px;font-size:9px;opacity:0;transition:opacity .2s;}
+.art-thumb:hover .art-thumb-label{opacity:1;}
+
+/* CLEAN ITEM */
+.ci{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:6px;cursor:pointer;transition:all .2s;}
+.ci:hover{background:rgba(255,255,255,.06);}
+.cicb{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(0,212,170,.35);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s;}
+.cicb.done{background:var(--teal);border-color:var(--teal);color:#000;}
+
+/* AFFIRMATION */
+.aff-wrap{background:linear-gradient(135deg,rgba(232,97,154,.1),rgba(123,79,166,.08));border:1px solid rgba(232,97,154,.18);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px;}
+.aff-quote{font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;line-height:1.65;}
+
+/* STOIC */
+.stoic-item{border-left:2px solid var(--teal);padding:10px 14px;background:rgba(0,212,170,.04);border-radius:0 10px 10px 0;margin-bottom:8px;}
+
+/* JOURNAL ENTRY */
+.j-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.j-item:hover{background:rgba(255,255,255,.06);}
+
+/* AI BUBBLE */
+.ai-out{background:rgba(232,97,154,.06);border:1px solid rgba(232,97,154,.18);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:var(--lilac);white-space:pre-wrap;display:none;margin-top:10px;}
+
+/* NEWS TICKER */
+.ticker-wrap{overflow:hidden;background:rgba(0,212,170,.07);border-radius:8px;padding:6px 0;margin-bottom:12px;}
+.ticker-inner{display:inline-block;animation:tick 28s linear infinite;font-family:'Space Mono',monospace;font-size:.45rem;color:rgba(0,212,170,.75);letter-spacing:1px;white-space:nowrap;}
+@keyframes tick{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(30px,40px)}}
+
+/* UPLOAD ZONE */
+.upzone{border:1.5px dashed rgba(0,212,170,.3);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;}
+.upzone:hover{border-color:var(--teal);background:rgba(0,212,170,.05);}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* BREATH */
+.breath-orb{width:90px;height:90px;border-radius:50%;background:radial-gradient(rgba(155,93,229,.3),rgba(0,212,170,.08));border:2px solid rgba(155,93,229,.35);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;transition:transform 4s ease-in-out;}
+
+/* SCENARIO */
+.scenario{background:rgba(255,255,255,.03);border:1px solid rgba(240,192,64,.18);border-radius:12px;padding:14px;margin-bottom:10px;}
+
+/* EP HEADER */
+.ep-hdr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.ep-n{font-family:'Playfair Display',serif;font-style:italic;font-size:2rem;font-weight:900;opacity:.1;color:var(--pink);line-height:1;}
+.ep-title{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;}
+
+/* GAS CLIENT */
+.client-card{background:rgba(255,107,53,.06);border:1px solid rgba(255,107,53,.18);border-radius:12px;padding:12px;margin-bottom:8px;}
+
+/* SCROLLBAR */
+.view::-webkit-scrollbar{width:2px;}
+.view::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- BG ORBS -->
+<div style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden">
+  <div style="position:absolute;width:400px;height:400px;border-radius:50%;background:var(--lilac);filter:blur(110px);opacity:.07;top:-100px;left:-100px;animation:drift 20s infinite alternate ease-in-out"></div>
+  <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:var(--pink);filter:blur(110px);opacity:.07;bottom:5%;right:-80px;animation:drift 26s infinite alternate-reverse ease-in-out"></div>
+</div>
+
+<div id="shell">
+<!-- TOP BAR -->
+<div id="topbar">
+  <div>
+    <div class="brand-name" id="tb-name">EMERSØN</div>
+    <div class="brand-sub" id="tb-sub">✦ always alive</div>
+  </div>
+  <div id="modepill">
+    <button class="mpb on-e" id="btn-e" onclick="setMode('e')">EMERSØN</button>
+    <button class="mpb" id="btn-m" onclick="setMode('m')">MJONGO</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span style="font-family:'Space Mono',monospace;font-size:.42rem;color:var(--muted)" id="tb-clock"></span>
+    <div style="position:relative;cursor:pointer" onclick="showView('v-notif')">
+      <span style="font-size:1rem">🔔</span>
+      <div class="ndot" id="ndot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN VIEWS -->
+<div id="main">
+
+<!-- ═══ EMERSØN VIEWS ═══ -->
+
+<!-- E-HOME -->
+<div class="view active" id="v-e-home">
+  <span class="sec-label">✦ pink biscuit universe</span>
+  <div class="sec-title">Welcome, <em>EMERSØN</em></div>
+  <div class="aff-wrap">
+    <div style="font-family:'Space Mono',monospace;font-size:.38rem;letter-spacing:3px;color:rgba(232,97,154,.5);margin-bottom:8px">TODAY'S AFFIRMATION</div>
+    <div class="aff-quote" id="e-aff"></div>
+    <button class="btn btn-ghost btn-sm" onclick="nextAff()" style="margin-top:10px;font-size:.38rem">New ↺</button>
+  </div>
+  <div class="g2" style="margin-bottom:10px">
+    <div class="card" style="cursor:pointer;text-align:center" onclick="showView('v-e-music')"><div style="font-size:1.4rem">🎵</div><div style="font-size:.75rem;margin-top:4px">Music</div></div>
+    <div class="card" style="cursor:pointer;text-align:center" onclick="showView('v-e-art')"><div style="font-size:1.4rem">🎨</div><div style="font-size:.75rem;margin-top:4px">Art Gallery</div></div>
+    <div class="card" style="cursor:pointer;text-align:center" onclick="showView('v-e-write')"><div style="font-size:1.4rem">✍️</div><div style="font-size:.75rem;margin-top:4px">Songwriting</div></div>
+    <div class="card" style="cursor:pointer;text-align:center" onclick="showView('v-e-oracle')"><div style="font-size:1.4rem">🔮</div><div style="font-size:.75rem;margin-top:4px">Oracle</div></div>
+  </div>
+  <div style="background:rgba(232,97,154,.05);border:1px solid rgba(232,97,154,.1);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px">
+    <div style="width:6px;height:6px;border-radius:50%;background:var(--pink);animation:notifPulse 1.5s infinite;flex-shrink:0"></div>
+    <span style="font-family:'Space Mono',monospace;font-size:.38rem;letter-spacing:2px;color:rgba(232,97,154,.65)">EMERSØN IS ALIVE · ALWAYS LEARNING · ALWAYS WORKING</span>
+  </div>
+</div>
+
+<!-- E-MUSIC -->
+<div class="view" id="v-e-music">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div><span class="sec-label">✦ your library</span><div class="sec-title" style="font-size:1.3rem">Music Player</div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick="createMFolder()">+ Folder</button>
+      <label class="btn btn-e btn-sm" for="mupload">⬆ Upload</label>
+      <input id="mupload" type="file" accept="audio/*,.mp3,.wav,.aac,.ogg,.flac,.m4a" multiple onchange="handleMusicUpload(this.files)">
+    </div>
+  </div>
+  <!-- Spotify pill -->
+  <div style="background:rgba(29,185,84,.07);border:1px solid rgba(29,185,84,.15);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:12px">
+    <span>🎧</span>
+    <div style="flex:1;font-size:11px;color:var(--muted)">Link Spotify → EMERSØN learns your taste, finds rare records</div>
+    <button class="btn btn-sm" style="background:linear-gradient(135deg,#1DB954,#158a3e);color:#fff;font-size:.38rem" onclick="connectSpotify()">Connect</button>
+  </div>
+  <!-- Upload prompt if empty -->
+  <div id="music-empty-state" style="display:none;text-align:center;padding:32px 16px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.1);border-radius:14px;margin-bottom:12px">
+    <div style="font-size:2.5rem;margin-bottom:10px">🎵</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:5px">No music yet</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Upload your tracks — MP3, WAV, AAC and more</div>
+    <label class="btn btn-e btn-sm" for="mupload">⬆ Upload Music</label>
+  </div>
+  <div id="mfolders"></div>
+</div>
+
+<!-- E-ART -->
+<div class="view" id="v-e-art">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div><span class="sec-label">✦ the vision</span><div class="sec-title" style="font-size:1.3rem">Art Gallery</div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick="createAFolder()">+ Folder</button>
+      <label class="btn btn-e btn-sm" for="aupload">⬆ Upload</label>
+      <input id="aupload" type="file" accept="image/*" multiple onchange="handleArtUpload(this.files)">
+    </div>
+  </div>
+  <div id="art-folders" style="margin-bottom:10px"></div>
+  <div class="art-grid" id="art-gallery">
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#f4a7c3,#e2d0f5)">🌸</div><div class="art-thumb-label">Pink Biscuit Blur</div></div>
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#b6f0a0,#a8c8f7,#f4a7c3)">🌿</div><div class="art-thumb-label">Aerial Psychedelia</div></div>
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#4a7fc1,#7b4fa6,#c9774e)">🌅</div><div class="art-thumb-label">Painterly Landscape</div></div>
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#c0392b,#2980b9,#f39c12)">🎨</div><div class="art-thumb-label">Abstract Bloom</div></div>
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#8e7dbe,#a8c8f7,#d4a5c9)">🌸</div><div class="art-thumb-label">Purple Deity</div></div>
+    <div class="art-thumb"><div class="art-thumb-bg" style="background:linear-gradient(135deg,#f0d060,#e8619a,#7b4fa6)">✨</div><div class="art-thumb-label">Voidflower</div></div>
+  </div>
+</div>
+
+<!-- E-WRITE -->
+<div class="view" id="v-e-write">
+  <span class="sec-label">✦ workspace</span>
+  <div class="sec-title" style="font-size:1.3rem">Songwriting</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <input class="inp" id="sw-inp" placeholder="Drop a lyric or hook..." onkeydown="if(event.key==='Enter')addSWIdea()">
+    <button class="btn btn-e btn-sm" onclick="addSWIdea()">Add</button>
+  </div>
+  <!-- AI modifier -->
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">✦ AI Idea Modifier</div>
+    <textarea class="inp" id="sw-ai-inp" placeholder="Paste lyric or concept..." rows="2" style="margin-bottom:8px"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-e btn-sm" onclick="aiModify('expand')">Expand</button>
+      <button class="btn btn-ghost btn-sm" onclick="aiModify('rhyme')">Rhymes</button>
+      <button class="btn btn-ghost btn-sm" onclick="aiModify('afro')">Afrobeat</button>
+      <button class="btn btn-ghost btn-sm" onclick="aiModify('stoic')">Stoic</button>
+    </div>
+    <div class="ai-out" id="sw-ai-out"></div>
+  </div>
+  <div id="sw-ideas"></div>
+</div>
+
+<!-- E-ORACLE -->
+<div class="view" id="v-e-oracle">
+  <span class="sec-label">✦ the experience</span>
+  <div class="sec-title">Mood <em>Oracle</em></div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center">
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px" id="o-dots">
+      <div id="od0" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);transition:.3s"></div>
+      <div id="od1" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);transition:.3s"></div>
+      <div id="od2" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);transition:.3s"></div>
+      <div id="od3" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);transition:.3s"></div>
+    </div>
+    <div id="o-q" style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;margin-bottom:16px;line-height:1.5">Close your eyes. What does right now feel like?</div>
+    <div id="o-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <div id="o-result" style="display:none;animation:fadeIn .4s"></div>
+  </div>
+</div>
+
+<!-- ═══ MJONGO VIEWS ═══ -->
+
+<!-- M-HOME -->
+<div class="view" id="v-m-home">
+  <div style="font-weight:800;font-size:1.2rem;margin-bottom:2px" id="m-greet">Good evening, Joyce ✦</div>
+  <div style="font-family:'Space Mono',monospace;font-size:.4rem;letter-spacing:3px;color:var(--muted);margin-bottom:12px" id="m-date"></div>
+  <div class="ticker-wrap"><div class="ticker-inner">⚡ NGX bull run — MTNN up · African creative economy $200bn by 2030 · Music streaming +27% CAGR · Afrobeats sync demand record high · Stay early</div></div>
+  <div class="g3" style="margin-bottom:10px">
+    <div class="stat"><div class="stat-val" id="mh-port" style="font-size:.95rem">₦—</div><div class="stat-lbl">Portfolio</div></div>
+    <div class="stat"><div class="stat-val" id="mh-goals" style="font-size:.95rem">0%</div><div class="stat-lbl">Goals</div></div>
+    <div class="stat"><div class="stat-val" id="mh-tasks" style="font-size:.95rem">0/0</div><div class="stat-lbl">Today</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:10px">
+    <div class="card" style="cursor:pointer" onclick="showView('v-m-goals')"><div style="font-size:1.2rem">🎯</div><div style="font-size:.78rem;font-weight:700;margin-top:4px">Money Goals</div><div style="font-size:.65rem;color:var(--muted)">₦33M / $33M</div></div>
+    <div class="card" style="cursor:pointer" onclick="showView('v-m-intel')"><div style="font-size:1.2rem">📡</div><div style="font-size:.78rem;font-weight:700;margin-top:4px">Market Intel</div><div style="font-size:.65rem;color:var(--muted)">NGX + signals</div></div>
+    <div class="card" style="cursor:pointer" onclick="showView('v-m-bank')"><div style="font-size:1.2rem">🏦</div><div style="font-size:.78rem;font-weight:700;margin-top:4px">Bank Analysis</div><div style="font-size:.65rem;color:var(--muted)">Upload statement</div></div>
+    <div class="card" style="cursor:pointer" onclick="showView('v-m-soul')"><div style="font-size:1.2rem">🧘</div><div style="font-size:.78rem;font-weight:700;margin-top:4px">Soul Room</div><div style="font-size:.65rem;color:var(--muted)">Meditate · Breathe</div></div>
+  </div>
+  <div style="padding:10px 12px;background:rgba(240,192,64,.06);border:1px solid rgba(240,192,64,.12);border-radius:10px">
+    <span style="font-size:11px;color:var(--muted);font-style:italic" id="m-quote"></span>
+  </div>
+</div>
+
+<!-- M-DAILY PLAN -->
+<div class="view" id="v-m-plan">
+  <span class="sec-label">⚡ today</span>
+  <div class="sec-title" style="font-size:1.3rem" id="plan-theme">Daily Plan</div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="time" class="inp" id="nt-time" value="09:00" style="width:90px">
+      <input class="inp" id="nt-text" placeholder="Add task..." style="flex:1;min-width:120px">
+      <select class="inp" id="nt-cat" style="width:100px">
+        <option>Soul</option><option>Finance</option><option>Music</option><option>Art</option>
+        <option>Business</option><option>Invest</option><option>Creative</option>
+      </select>
+      <button class="btn btn-m btn-sm" onclick="addTask()">+</button>
+    </div>
+  </div>
+  <div id="plan-bar" style="margin-bottom:10px"></div>
+  <div id="plan-tasks"></div>
+  <button onclick="resetPlan()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:4px 0">Reset day</button>
+</div>
+
+<!-- M-MONEY / WEALTH -->
+<div class="view" id="v-m-money">
+  <span class="sec-label">⚡ wealth</span>
+  <div class="sec-title" style="font-size:1.3rem">Wealth Engine</div>
+  <!-- Current savings -->
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px;color:var(--teal)">Current Savings / Cash</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="inp" type="number" id="savings-input" placeholder="₦0" oninput="wealth.savings=parseFloat(this.value)||0;LS.set('mj_wealth',wealth);renderMHome()">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">total cash ₦</span>
+    </div>
+  </div>
+  <!-- Income sources -->
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px;color:var(--teal)">Income Sources</div>
+    <div id="income-list"></div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input class="inp" id="new-inc-name" placeholder="Source name...">
+      <input class="inp" type="number" id="new-inc-amt" placeholder="₦" style="width:90px">
+      <button class="btn btn-m btn-sm" onclick="addIncome()">+</button>
+    </div>
+  </div>
+  <!-- Stocks -->
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px;color:var(--teal)">My NGX Portfolio</div>
+    <div id="stock-list"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <input class="inp" id="st-ticker" placeholder="Ticker" style="width:80px">
+      <input class="inp" type="number" id="st-price" placeholder="Price ₦">
+      <input class="inp" type="number" id="st-shares" placeholder="Shares">
+      <button class="btn btn-m btn-sm" onclick="addStock()">Add</button>
+    </div>
+  </div>
+  <!-- Invest tiers -->
+  <div style="font-size:11px;font-weight:700;margin-bottom:8px;color:var(--teal)">Investment Roadmap</div>
+  <div id="inv-tiers"></div>
+</div>
+
+<!-- M-GOALS -->
+<div class="view" id="v-m-goals">
+  <span class="sec-label">⚡ ambition</span>
+  <div class="sec-title" style="font-size:1.3rem">Money Goals</div>
+  <div class="g2" style="margin-bottom:12px">
+    <div id="gbl-ngn" onclick="setGTarget('ngn')" style="padding:14px;border-radius:12px;text-align:center;cursor:pointer;transition:all .3s;border:2px solid rgba(240,192,64,.4);background:rgba(240,192,64,.08)">
+      <div style="font-weight:900;font-size:1.3rem;color:var(--gold)">₦33M</div>
+      <div style="font-size:.6rem;color:var(--muted)">33 Million Naira</div>
+    </div>
+    <div id="gbl-usd" onclick="setGTarget('usd')" style="padding:14px;border-radius:12px;text-align:center;cursor:pointer;transition:all .3s;border:2px solid var(--border);background:var(--card)">
+      <div style="font-weight:900;font-size:1.3rem">$33M</div>
+      <div style="font-size:.6rem;color:var(--muted)">33 Million Dollars</div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="g2">
+      <div><div class="row-label">SAVINGS (₦)</div><input class="inp" id="g-savings" type="number" placeholder="0" oninput="updateGoals()"></div>
+      <div><div class="row-label">MONTHLY INCOME (₦)</div><input class="inp" id="g-income" type="number" value="108333" oninput="updateGoals()"></div>
+    </div>
+  </div>
+  <div style="font-size:11px;font-weight:700;color:var(--cream);margin-bottom:8px">4 Paths to Your Goal</div>
+  <div id="g-scenarios"></div>
+  <div class="divider"></div>
+  <div style="font-size:11px;font-weight:700;color:var(--cream);margin-bottom:8px">Active Goals</div>
+  <div id="g-list"></div>
+  <div class="card" style="margin-top:8px">
+    <div class="g2" style="margin-bottom:6px">
+      <input class="inp" id="ng-name" placeholder="Goal name...">
+      <input class="inp" type="number" id="ng-target" placeholder="Target ₦">
+    </div>
+    <button class="btn btn-m btn-sm" onclick="addGoal()">Add Goal +</button>
+  </div>
+</div>
+
+<!-- M-INTEL -->
+<div class="view" id="v-m-intel">
+  <span class="sec-label">⚡ Nigeria 2026</span>
+  <div class="sec-title" style="font-size:1.3rem">Market Intel</div>
+  <div style="background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.2);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11px;line-height:1.6">
+    <span style="color:#FF8888;font-weight:700">⚠ ALERT</span> Nigeria inflation 15.1% — cash is losing value. Move idle savings to money market funds (18%+) or NGX.
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px;color:var(--teal)">📈 NGX Bullish Watchlist</div>
+    <div id="ngx-list"></div>
+    <button class="btn btn-ghost btn-sm" onclick="refreshNGX()" style="margin-top:8px">Refresh ↺</button>
+  </div>
+  <div style="font-size:11px;font-weight:700;color:var(--cream);margin-bottom:8px">Market Signals</div>
+  <div id="signals-list"></div>
+</div>
+
+<!-- M-BANK -->
+<div class="view" id="v-m-bank">
+  <span class="sec-label">⚡ finance</span>
+  <div class="sec-title" style="font-size:1.3rem">Bank Analyser</div>
+  <!-- Upload zone -->
+  <div class="upzone" id="b-dropzone" onclick="document.getElementById('b-file').click()" ondrop="bankDrop(event)" ondragover="event.preventDefault();document.getElementById('b-dropzone').style.borderColor='var(--teal)'" ondragleave="document.getElementById('b-dropzone').style.borderColor=''" style="margin-bottom:12px">
+    <div style="font-size:2rem;margin-bottom:8px">🏦</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px">Upload Bank Statement</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px">PDF, CSV or TXT · tap to choose file</div>
+    <div class="btn btn-m btn-sm" style="display:inline-block">Choose File</div>
+    <input id="b-file" type="file" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain">
+  </div>
+  <div id="b-filename" style="display:none;padding:8px 12px;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);border-radius:8px;font-size:11px;color:var(--teal);margin-bottom:10px"></div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-align:center">— or paste text directly —</div>
+  <textarea class="inp" id="b-paste" placeholder="Paste your bank statement text here..." rows="3" style="margin-bottom:10px"></textarea>
+  <button class="btn btn-m" onclick="analyseBank()" style="width:100%">Analyse My Finances ✦</button>
+  <div id="b-loading" style="display:none;text-align:center;padding:20px;color:var(--muted)">
+    <div style="font-size:1.5rem;margin-bottom:8px">⚡</div>
+    <div style="font-size:12px">Reading your statement...</div>
+    <div style="font-size:10px;margin-top:4px;color:rgba(255,255,255,.25)">This may take a moment for large PDFs</div>
+  </div>
+  <div id="b-result" style="display:none;margin-top:12px"></div>
+</div>
+
+<!-- M-EXPENSES -->
+<div class="view" id="v-m-expenses">
+  <span class="sec-label">⚡ spending</span>
+  <div class="sec-title" style="font-size:1.3rem">Expenses</div>
+  <div class="g2" style="margin-bottom:10px">
+    <div class="stat"><div class="stat-val" id="exp-total">₦0</div><div class="stat-lbl">This Month</div></div>
+    <div class="stat"><div class="stat-val" id="exp-rate" style="color:var(--green)">0%</div><div class="stat-lbl">Savings Rate</div></div>
+  </div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="g2" style="margin-bottom:8px">
+      <input class="inp" id="exp-lbl" placeholder="What did you spend on?">
+      <input class="inp" type="number" id="exp-amt" placeholder="Amount (₦)">
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <select class="inp" id="exp-cat">
+        <option value="food">🛒 Food</option><option value="transport">🚗 Transport</option>
+        <option value="health">💊 Health</option><option value="medical">🏥 Medical</option>
+        <option value="cat">🐾 Cat Care</option><option value="studio">🎧 Studio</option>
+        <option value="bills">📱 Bills</option><option value="savings">💰 Savings</option>
+        <option value="invest">📈 Investment</option><option value="other">📦 Other</option>
+      </select>
+      <input class="inp" type="date" id="exp-date">
+    </div>
+    <button class="btn btn-m btn-sm" onclick="addExp()">Log Expense</button>
+  </div>
+  <div id="exp-list"></div>
+</div>
+
+<!-- M-MUSIC-WORLD -->
+<div class="view" id="v-m-music">
+  <span class="sec-label">⚡ global music</span>
+  <div class="sec-title" style="font-size:1.3rem">Music World</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn btn-m btn-sm" onclick="setMTab('news',this)" id="mt-news">🌍 News</button>
+    <button class="btn btn-ghost btn-sm" onclick="setMTab('discogs',this)" id="mt-discogs">💿 Rare Records</button>
+    <button class="btn btn-ghost btn-sm" onclick="setMTab('future',this)" id="mt-future">🚀 Future</button>
+    <button class="btn btn-ghost btn-sm" onclick="setMTab('sync',this)" id="mt-sync">🎬 Sync</button>
+    <button class="btn btn-ghost btn-sm" onclick="setMTab('art-work',this)" id="mt-art-work">🎨 Art Work</button>
+  </div>
+  <div id="music-tab-body"></div>
+</div>
+
+<!-- M-SOUL / MEDITATION -->
+<div class="view" id="v-m-soul">
+  <span class="sec-label">⚡ soul space</span>
+  <div class="sec-title" style="font-size:1.3rem">The Room</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn btn-m btn-sm" onclick="setSTab('breathe',this)">🧘 Breathe</button>
+    <button class="btn btn-ghost btn-sm" onclick="setSTab('affirm',this)">✨ Affirm</button>
+    <button class="btn btn-ghost btn-sm" onclick="setSTab('stoic',this)">⚖ Stoic</button>
+    <button class="btn btn-ghost btn-sm" onclick="setSTab('clean',this)">🏠 Clean</button>
+    <button class="btn btn-ghost btn-sm" onclick="setSTab('audhd',this)">🧠 AUDHD</button>
+    <button class="btn btn-ghost btn-sm" onclick="setSTab('uplift',this)">💛 Uplift</button>
+  </div>
+  <div id="soul-body"></div>
+</div>
+
+<!-- M-GAS STUDIO -->
+<div class="view" id="v-m-gas">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:14px;background:linear-gradient(135deg,rgba(255,107,53,.1),rgba(240,192,64,.07));border:1px solid rgba(255,107,53,.2);border-radius:12px">
+    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#FF6B35,#E8C547);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0">♠</div>
+    <div style="flex:1"><div style="font-weight:800;font-size:.95rem">GOLDEN ACE STUDIOS</div><div style="font-size:.6rem;color:var(--muted)">Your Sound In Gold · Lagos</div></div>
+    <div style="text-align:right"><div style="font-size:.55rem;color:var(--muted)">Revenue</div><div style="font-weight:800;font-size:1rem;color:var(--gold)" id="gas-rev">₦0</div></div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn btn-m btn-sm" onclick="setGasTab('clients',this)">Clients</button>
+    <button class="btn btn-ghost btn-sm" onclick="setGasTab('bookings',this)">Bookings</button>
+    <button class="btn btn-ghost btn-sm" onclick="setGasTab('services',this)">Services</button>
+    <button class="btn btn-ghost btn-sm" onclick="setGasTab('hb',this)">H&amp;B</button>
+  </div>
+  <div id="gas-body"></div>
+</div>
+
+<!-- M-BOBO -->
+<div class="view" id="v-m-bobo">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+    <span style="font-size:2.2rem">🐱</span>
+    <div style="flex:1"><div style="font-weight:800;font-size:1.1rem">Bobo</div><div style="font-size:.65rem;color:var(--muted)">Your daily companion</div></div>
+    <div style="text-align:right"><div style="font-weight:800;font-size:1.2rem;color:var(--gold)" id="bobo-meals">0/3</div><div style="font-size:.55rem;color:var(--muted)">meals today</div></div>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="g2" style="margin-bottom:8px">
+      <div><div class="row-label">FOOD BUDGET/MO (₦)</div><input class="inp" type="number" id="bobo-food" value="110000" oninput="saveBoboData()"></div>
+      <div><div class="row-label">MEDICAL BUDGET/MO (₦)</div><input class="inp" type="number" id="bobo-med" value="20000" oninput="saveBoboData()"></div>
+    </div>
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">Feeding Schedule</div>
+    <div id="bobo-sched"></div>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">🏥 Medical Log</div>
+    <div style="display:flex;gap:6px">
+      <input class="inp" id="bobo-med-note" placeholder="Vet visit, medication...">
+      <button class="btn btn-e btn-sm" onclick="addBoboMed()">Log</button>
+    </div>
+    <div id="bobo-med-log" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px">How is Bobo?</div>
+    <div id="bobo-mood-btns" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+    <textarea class="inp" id="bobo-notes" placeholder="Notes…" rows="2" style="margin-top:8px" oninput="saveBoboData()"></textarea>
+  </div>
+</div>
+
+<!-- M-NEURO -->
+<div class="view" id="v-m-neuro">
+  <span class="sec-label">⚡ focus</span>
+  <div class="sec-title" style="font-size:1.3rem">Neuro Centre</div>
+  <div class="card" style="margin-bottom:8px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">Energy Level</div>
+    <input type="range" min="1" max="10" id="n-energy" value="5" oninput="saveNeuro()" style="width:100%;accent-color:var(--teal)">
+    <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.42rem;color:var(--muted)"><span>Drained</span><span>Full</span></div>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px">Today's ONE Focus</div>
+    <input class="inp" id="n-focus" placeholder="The single most important thing…" oninput="saveNeuro()">
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">Today's Wins 🏆</div>
+    <div id="n-wins"></div>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <input class="inp" id="n-win-inp" placeholder="Any win counts…" onkeydown="if(event.key==='Enter')addWin()">
+      <button class="btn btn-m btn-sm" onclick="addWin()">+</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:11px;font-weight:700;margin-bottom:8px">Task Dump</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input class="inp" id="n-task-inp" placeholder="What needs to happen?" onkeydown="if(event.key==='Enter')addNTask()">
+      <select class="inp" id="n-task-sz" style="width:90px"><option value="s">🟢 Small</option><option value="m">🟡 Med</option><option value="l">🔴 Big</option></select>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="addNTask()" style="margin-bottom:8px">Add Task</button>
+    <div id="n-tasks"></div>
+  </div>
+</div>
+
+<!-- M-IDEAS -->
+<div class="view" id="v-m-ideas">
+  <span class="sec-label">⚡ capture</span>
+  <div class="sec-title" style="font-size:1.3rem">Idea Vault</div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="g2" style="margin-bottom:8px">
+      <input class="inp" id="idea-title" placeholder="Idea title…">
+      <select class="inp" id="idea-type"><option>Music</option><option>Art</option><option>Business</option><option>Lyrics</option><option>Personal</option><option>Other</option></select>
+    </div>
+    <textarea class="inp" id="idea-body" placeholder="Describe your idea…" rows="2" style="margin-bottom:8px"></textarea>
+    <button class="btn btn-m btn-sm" onclick="addIdea()">Capture ✦</button>
+  </div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="idea-filters"></div>
+  <div id="idea-list"></div>
+</div>
+
+<!-- M-REFLECT -->
+<div class="view" id="v-m-reflect">
+  <span class="sec-label">⚡ introspection</span>
+  <div class="sec-title" style="font-size:1.3rem">Journal</div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px" id="ref-moods"></div>
+    <input class="inp" id="ref-title" placeholder="Title (optional)…" style="margin-bottom:6px">
+    <textarea class="inp" id="ref-body" placeholder="Write freely. This is yours…" rows="4" style="margin-bottom:8px"></textarea>
+    <button class="btn btn-m btn-sm" onclick="addReflect()">Save ◎</button>
+  </div>
+  <div id="ref-list"></div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="view" id="v-notif">
+  <span class="sec-label">notifications</span>
+  <div class="sec-title" style="font-size:1.3rem">Updates</div>
+  <button class="btn btn-ghost btn-sm" onclick="clearNotifs()" style="margin-bottom:10px">Clear all</button>
+  <div id="notif-list"></div>
+</div>
+
+</div><!-- end #main -->
+
+<!-- PLAYER BAR -->
+<div id="pbar">
+  <div class="pb-info">
+    <span class="pb-ep" id="pb-ep">—</span>
+    <span class="pb-track" id="pb-track">Select a track</span>
+  </div>
+  <div class="pb-ctrls">
+    <button class="pb-btn" onclick="prevT()">⏮</button>
+    <button class="pb-play" id="pb-play" onclick="togglePlay()">▶</button>
+    <button class="pb-btn" onclick="nextT()">⏭</button>
+  </div>
+  <input type="range" class="pb-prog" id="pb-prog" min="0" max="100" value="0" oninput="seekTo(this.value)">
+  <span style="font-family:'Space Mono',monospace;font-size:.38rem;color:var(--muted)" id="pb-time">0:00</span>
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="navbar">
+  <!-- E nav shown when in EMERSØN mode -->
+  <button class="nav-tab e-nav on" onclick="showView('v-e-home')">🌸<span class="nl">Home</span></button>
+  <button class="nav-tab e-nav" onclick="showView('v-e-music')">🎵<span class="nl">Music</span></button>
+  <button class="nav-tab e-nav" onclick="showView('v-e-art')">🎨<span class="nl">Art</span></button>
+  <button class="nav-tab e-nav" onclick="showView('v-e-write')">✍️<span class="nl">Write</span></button>
+  <button class="nav-tab e-nav" onclick="showView('v-e-oracle')">🔮<span class="nl">Oracle</span></button>
+  <!-- M nav hidden initially -->
+  <button class="nav-tab m-nav" onclick="showView('v-m-home')" style="display:none">⚡<span class="nl">Home</span></button>
+  <button class="nav-tab m-nav" onclick="showView('v-m-plan')" style="display:none">📅<span class="nl">Plan</span></button>
+  <button class="nav-tab m-nav" onclick="showView('v-m-money')" style="display:none">💰<span class="nl">Money</span></button>
+  <button class="nav-tab m-nav" onclick="showView('v-m-goals')" style="display:none">🎯<span class="nl">Goals</span></button>
+  <button class="nav-tab m-nav" onclick="moreMenu()" style="display:none">⋯<span class="nl">More</span></button>
+</div>
+</div><!-- end #shell -->
+
+<!-- MORE MENU MODAL -->
+<div class="modal-bg" id="more-modal" onclick="if(event.target===this)closeMore()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeMore()">✕</button>
+    <div style="font-size:11px;font-weight:700;margin-bottom:12px;letter-spacing:2px;color:var(--muted)">MORE SECTIONS</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-intel')"><div style="font-size:1.2rem">📡</div><div style="font-size:.65rem;margin-top:3px">Intel</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-bank')"><div style="font-size:1.2rem">🏦</div><div style="font-size:.65rem;margin-top:3px">Bank</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-expenses')"><div style="font-size:1.2rem">📊</div><div style="font-size:.65rem;margin-top:3px">Expenses</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-music')"><div style="font-size:1.2rem">🌍</div><div style="font-size:.65rem;margin-top:3px">Music News</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-soul')"><div style="font-size:1.2rem">🧘</div><div style="font-size:.65rem;margin-top:3px">Soul</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-gas')"><div style="font-size:1.2rem">♠</div><div style="font-size:.65rem;margin-top:3px">GAS Studio</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-bobo')"><div style="font-size:1.2rem">🐱</div><div style="font-size:.65rem;margin-top:3px">Bobo</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-neuro')"><div style="font-size:1.2rem">🧠</div><div style="font-size:.65rem;margin-top:3px">Neuro</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-ideas')"><div style="font-size:1.2rem">💡</div><div style="font-size:.65rem;margin-top:3px">Ideas</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-m-reflect')"><div style="font-size:1.2rem">◎</div><div style="font-size:.65rem;margin-top:3px">Reflect</div></div>
+      <div class="card" style="cursor:pointer;text-align:center" onclick="navMore('v-notif')"><div style="font-size:1.2rem">🔔</div><div style="font-size:.65rem;margin-top:3px">Notifs</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CORE UTILS
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// SUPABASE — cloud sync
+// ══════════════════════════════════════════════
+const SUPA_URL='https://uzifocsjonbulaovazbc.supabase.co';
+const SUPA_KEY='sb_publishable_d04DNgezsuUBNK9JfNfGWA_YnXkPiJF';
+const USER_ID='joyce-mjongo';
+
+const LS={
+  get:(k,d)=>{
+    try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}
+    catch{return d;}
+  },
+  set:(k,v)=>{
+    try{
+      localStorage.setItem(k,JSON.stringify(v));
+      supaSet(k,v);
+    }catch{}
+  }
+};
+
+async function supaSet(key,value){
+  try{
+    await fetch(SUPA_URL+'/rest/v1/emerson_data',{
+      method:'POST',
+      headers:{
+        'apikey':SUPA_KEY,
+        'Authorization':'Bearer '+SUPA_KEY,
+        'Content-Type':'application/json',
+        'Prefer':'resolution=merge-duplicates'
+      },
+      body:JSON.stringify({
+        user_id:USER_ID,
+        data_key:key,
+        data_value:value,
+        updated_at:new Date().toISOString()
+      })
+    });
+  }catch(e){}
+}
+
+async function supaSync(){
+  try{
+    const res=await fetch(
+      SUPA_URL+'/rest/v1/emerson_data?user_id=eq.'+USER_ID+'&select=data_key,data_value',
+      {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}}
+    );
+    const rows=await res.json();
+    if(!Array.isArray(rows)||!rows.length){
+      supaUploadAll();
+      return;
+    }
+    let changed=false;
+    rows.forEach(function(row){
+      const local=localStorage.getItem(row.data_key);
+      const cloud=JSON.stringify(row.data_value);
+      if(local!==cloud){localStorage.setItem(row.data_key,cloud);changed=true;}
+    });
+    if(changed){refreshAppState();toast('synced ✦');}
+  }catch(e){}
+}
+
+async function supaUploadAll(){
+  const keys=Object.keys(localStorage).filter(function(k){return k.startsWith('mj_');});
+  for(let i=0;i<keys.length;i++){
+    try{const v=JSON.parse(localStorage.getItem(keys[i]));await supaSet(keys[i],v);}catch{}
+  }
+}
+
+function refreshAppState(){
+  expenses   =LS.get('mj_expenses',[]);
+  goals      =LS.get('mj_goals',[]);
+  ideas      =LS.get('mj_ideas',[]);
+  reflections=LS.get('mj_reflect',[]);
+  wealth     =LS.get('mj_wealth',wealth);
+  nWins      =LS.get('mj_nwins_'+TODAY_KEY,[]);
+  nTasks     =LS.get('mj_ntasks_'+TODAY_KEY,[]);
+  dailyTasks =LS.get('mj_plan_'+TODAY_KEY,dailyTasks);
+  swIdeas    =LS.get('mj_sw_ideas',[]);
+  mFolders   =LS.get('mj_mfolders',[]);
+  mTracks    =LS.get('mj_mtracks',[]);
+  artFolders =LS.get('mj_afolders',[]);
+  artworks   =LS.get('mj_artworks',[]);
+  notifs     =LS.get('mj_notifs',notifs);
+  affIdx     =LS.get('mj_affidx',0);
+  if(currentView)showView(currentView);
+}
+const TODAY=new Date();
+const TODAY_KEY=TODAY.toDateString();
+const WDAY=TODAY.getDay();
+const BASE='https://bobomjongo.github.io/pink-biscuit-audios';
+const fmtN=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n);
+const fmtS=n=>n>=1e9?`₦${(n/1e9).toFixed(2)}bn`:n>=1e6?`₦${(n/1e6).toFixed(1)}m`:fmtN(n);
+const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let mode='e';
+let currentView='v-e-home';
+let mTab='news';
+let sTab='breathe';
+let gasTab='clients';
+let goalTarget='ngn';
+let ideaFilter='All';
+let breathInterval=null,breathCount=0,reminderTimeout=null;
+
+let wealth=LS.get('mj_wealth',{income:[{id:1,name:'Allowance',amt:30000,on:true},{id:2,name:'Artist/Producer',amt:50000,on:true},{id:3,name:'Songwriter',amt:28333,on:true}],stocks:[],savings:0});
+let expenses=LS.get('mj_expenses',[]);
+let goals=LS.get('mj_goals',[]);
+let ideas=LS.get('mj_ideas',[]);
+let reflections=LS.get('mj_reflect',[]);
+let reflectMood='🌟';
+let nWins=LS.get('mj_nwins_'+TODAY_KEY,[]);
+let nTasks=LS.get('mj_ntasks_'+TODAY_KEY,[]);
+let dailyTasks=LS.get('mj_plan_'+TODAY_KEY,DPLAN()[WDAY].tasks.map((t,i)=>({...t,id:i,done:false})));
+let gasClients=LS.get('mj_gas_clients',[
+  {id:1,name:'Joyce Olong',alias:'SOSEO',avatar:'S',color:'#E8C547',genre:'Afropop/Contemporary',plan:'Full Production Package',status:'Active',notes:'Anchor client.'},
+  {id:2,name:'EMERSØN',alias:'EMERSØN (Producer)',avatar:'E',color:'#FF6B35',genre:'Afrobeats/House/Soul',plan:'Studio Owner',status:'Active',notes:'Internal account.'}
+]);
+let gasBookings=LS.get('mj_gas_bookings',[]);
+let boboFed=LS.get('mj_bobo_fed_'+TODAY_KEY,{});
+let boboMood=LS.get('mj_bobo_mood_'+TODAY_KEY,'');
+let boboMedLog=LS.get('mj_bobo_medlog',[]);
+let mFolders=LS.get('mj_mfolders',[]);
+let mTracks=LS.get('mj_mtracks',[]);
+let artFolders=LS.get('mj_afolders',[]);
+let artworks=LS.get('mj_artworks',[]);
+let swIdeas=LS.get('mj_sw_ideas',[]);
+let notifs=LS.get('mj_notifs',[
+  {id:1,text:'📈 NGX update — MTNN up 4.2%',read:false},
+  {id:2,text:'💰 Weekly savings reminder — transfer ₦5,000',read:false},
+  {id:3,text:'🏠 Cleaning reminder: studio + bedroom',read:false},
+  {id:4,text:'🎵 New Discogs rare record ready for you',read:false},
+]);
+let affIdx=LS.get('mj_affidx',0);
+
+// ══════════════════════════════════════════════
+// DAILY PLAN DATA
+// ══════════════════════════════════════════════
+function DPLAN(){return{
+  0:{theme:'Rest & Strategy',color:'#9B5DE5',tasks:[{time:'09:00',cat:'Soul',text:'Morning prayer + Àṣẹ affirmation.',dur:20},{time:'14:00',cat:'Creative',text:'Free creation — no commercial goals.',dur:60},{time:'20:00',cat:'Reflect',text:'Journal: biggest win + what to improve.',dur:20}]},
+  1:{theme:'Deep Work Monday',color:'#E8C547',tasks:[{time:'07:00',cat:'Soul',text:'Olokun Monday: prayer, candle, abundance.',dur:15},{time:'08:00',cat:'Music',text:'Deep Work I: 90 mins on current beat.',dur:90},{time:'11:00',cat:'Invest',text:'Check Bamboo. Read BusinessDay Nigeria.',dur:20},{time:'14:00',cat:'Music',text:'Deep Work II: Mix or write lyrics.',dur:90}]},
+  2:{theme:'Visibility Tuesday',color:'#FF6B35',tasks:[{time:'08:00',cat:'Art',text:'Create 1 new digital artwork.',dur:90},{time:'10:30',cat:'Invest',text:'Submit music to 1 sync platform.',dur:30},{time:'14:00',cat:'Music',text:'Record vocals or master a track.',dur:90}]},
+  3:{theme:'Wealth Wednesday',color:'#00F5D4',tasks:[{time:'08:00',cat:'Finance',text:'Update savings. Calculate ₦33M progress.',dur:20},{time:'09:00',cat:'Music',text:'Deep Work: 90 mins production.',dur:90},{time:'11:30',cat:'Art',text:'Price and list 1 digital work.',dur:45}]},
+  4:{theme:'Money Thursday',color:'#FFD700',tasks:[{time:'07:00',cat:'Soul',text:'Orisha Aje: cowrie meditation. Light candle.',dur:20},{time:'07:30',cat:'Invest',text:'Buy ₦5,000–₦10,000 NGX stock.',dur:20},{time:'08:00',cat:'Music',text:'Commercial track — sync/ads/viral.',dur:90}]},
+  5:{theme:'Build Friday',color:'#F15BB5',tasks:[{time:'08:00',cat:'Finance',text:'Weekly review: income, savings, expenses.',dur:30},{time:'09:00',cat:'Music',text:'Complete and bounce one finished track.',dur:90},{time:'20:00',cat:'Reflect',text:'10 wins. 3 to improve. 1 intention.',dur:20}]},
+  6:{theme:'Studio Saturday',color:'#00BBF9',tasks:[{time:'10:00',cat:'Music',text:'Long session: 3-4 hours uninterrupted.',dur:180},{time:'15:00',cat:'Art',text:'Digital painting session.',dur:90}]},
+};}
+
+// ══════════════════════════════════════════════
+// DATA CONSTANTS
+// ══════════════════════════════════════════════
+const AFFIRMATIONS=[
+  "I am the architect of my abundance. Wealth flows to me with ease and grace.",
+  "What is mine cannot pass me by. I do the work and trust the timing.",
+  "My creativity is a currency that compounds. Every piece I make is an investment.",
+  "I am not moved by what I cannot control. I am sovereign over my response to all things.",
+  "The obstacle is the way. Every challenge is shaping me for my next level.",
+  "I am calm, focused, and impossible to shake. I am rooted in my vision.",
+  "Money loves clarity. I know exactly what I want and I pursue it with discipline.",
+  "I am a creative force in the most important era of African expression. I am early.",
+  "Àṣẹ — I am a child of Olokun. The deep waters of abundance are mine.",
+  "₦33 million is not a dream — it is a plan I am executing today.",
+  "Every small consistent action is a seed. My forest of wealth is growing.",
+  "My peace is non-negotiable. My growth is inevitable.",
+  "My art speaks. My music heals. My vision is worth millions and I will prove it.",
+];
+const STOICS=[
+  {t:"You have power over your mind, not outside events.",a:"Marcus Aurelius"},
+  {t:"We suffer more often in imagination than in reality.",a:"Seneca"},
+  {t:"No man is free who is not master of himself.",a:"Epictetus"},
+  {t:"Wealth consists not in having great possessions, but in having few wants.",a:"Epictetus"},
+  {t:"The first rule is to keep an untroubled spirit.",a:"Marcus Aurelius"},
+  {t:"Make the best use of what is in your power, and take the rest as it happens.",a:"Epictetus"},
+  {t:"To the wise, every day is a new life.",a:"Seneca"},
+  {t:"Waste no more time arguing about what a good person should be. Be one.",a:"Marcus Aurelius"},
+];
+const QUOTES=[
+  {t:"Wealth is not about having a lot of money; it's about having a lot of options.",a:"Chris Rock"},
+  {t:"Being early is uncomfortable. It's also how fortunes are built.",a:"MJONGO Intelligence"},
+  {t:"Àṣẹ — my wealth is sacred and compounding.",a:"Orisha Aje Principle"},
+  {t:"The African creative economy is a ₦200bn wave. You are on the shore.",a:"Brookings 2026"},
+  {t:"Rich people invest first and spend what's left.",a:"Robert Kiyosaki"},
+];
+const NGX=[
+  {t:'MTNN',n:'MTN Nigeria',p:280,c:+4.2,s:'BUY'},
+  {t:'ZENITH',n:'Zenith Bank',p:48.5,c:+2.1,s:'BUY'},
+  {t:'GTCO',n:'Guaranty Trust',p:55.3,c:+3.8,s:'BUY'},
+  {t:'DANGCEM',n:'Dangote Cement',p:1020,c:+5.4,s:'BUY'},
+  {t:'AIRTEL',n:'Airtel Africa',p:2100,c:+2.8,s:'BUY'},
+  {t:'SEPLAT',n:'Seplat Energy',p:4850,c:-1.2,s:'HOLD'},
+];
+const SIGNALS=[
+  {h:"NGX ASI up 23.98% YTD — bull market ongoing",s:"BUY",c:"Stocks"},
+  {h:"Africa creative economy $200bn by 2030",s:"POSITION",c:"Creative IP"},
+  {h:"UMG bought Mavin — African music IP is hot",s:"PROTECT IP",c:"Music Rights"},
+  {h:"Nigeria inflation 15.1% — cash is losing value",s:"URGENT",c:"Macro"},
+  {h:"Sync deals for African music up 340% YoY",s:"MONETIZE NOW",c:"Streaming"},
+];
+const INVEST_TIERS=[
+  {n:"🛡 Safety Net",c:"#00F5D4",a:"Open PiggyVest. Lock ₦5,000/week. Emergency fund = 3 months expenses."},
+  {n:"📈 NGX Stocks",c:"#E8C547",a:"Open Bamboo/Trove. DCA weekly into MTNN or ARM Aggressive Fund."},
+  {n:"🌍 Creative IP",c:"#FF6B35",a:"Register MJONGO with COSON + FIPO Nigeria trademark (~₦15,000)."},
+  {n:"💵 Dollar Assets",c:"#9B5DE5",a:"Open Risevest. Hold 20% portfolio in USD to hedge Naira risk."},
+  {n:"🎵 Sync Licensing",c:"#F15BB5",a:"Submit beats to Music Gateway, Musicbed, Pond5."},
+  {n:"🖼 Digital Art",c:"#00BBF9",a:"List on ArtRooms Africa + OpenSea. Target 2 sales/week."},
+];
+const MUSIC_NEWS=[
+  {h:"Afrobeats streaming hits all-time high Q1 2026",d:"Nigerian artists dominate global charts. UMG acquires third African label.",tag:"Africa",c:"#E8C547"},
+  {h:"AI tools reshape music — human artistry premium rises",d:"As AI floods markets, authentic handmade art commands premium licensing fees.",tag:"Industry",c:"#FF6B35"},
+  {h:"Sync deals for African music up 340% YoY",d:"Brands globally paying for authentic African sounds. Avg placement: $2k–$50k.",tag:"Sync",c:"#00F5D4"},
+  {h:"Live music economy in Lagos booming — +55%",d:"Post-pandemic boom. Promoters seeking exclusive acts with strong social presence.",tag:"Live",c:"#F15BB5"},
+];
+const DISCOGS=[
+  {e:"🎺",t:"Fela Kuti — Zombie",y:1977,g:"Afrobeat",w:"The blueprint. Study how he built the groove.",r:"⭐⭐⭐⭐"},
+  {e:"🎷",t:"Lijadu Sisters — Orere Elejigbo",y:1976,g:"Yoruba Funk",w:"Your direct lineage. Understand where you come from.",r:"⭐⭐⭐⭐⭐"},
+  {e:"🎹",t:"William Onyeabor — Good Name",y:1980,g:"Nigerian Boogie",w:"Futuristic production decades ahead of its time.",r:"⭐⭐⭐⭐⭐"},
+  {e:"🥁",t:"Tony Allen — No Accommodation",y:1979,g:"Afrobeat",w:"Drumming as storytelling. The heartbeat of Africa.",r:"⭐⭐⭐⭐"},
+  {e:"🌙",t:"Ásá — Beautiful Imperfection",y:2010,g:"Soul/Folk",w:"Your reference. Minimalism that hits deep.",r:"⭐⭐"},
+  {e:"🎻",t:"Ebo Taylor — Love and Death",y:1977,g:"Afro-Highlife",w:"Ghanaian jazz-highlife fusion. Sophisticated mastery.",r:"⭐⭐⭐⭐"},
+];
+const FUTURE_MUSIC=[
+  {i:"🤖",t:"AI as collaborator",d:"Artists using AI creatively produce genre-defining work. EMERSØN's Afrobeat + AI approach is exactly where the market heads."},
+  {i:"🌍",t:"African music as global infrastructure",d:"Afrobeats defines the 21st century. Nigeria, Ghana, Senegal are the new Nashville."},
+  {i:"🎬",t:"Sync = primary income",d:"Streaming pays pennies. Sync deals pay thousands per track. This is the future."},
+  {i:"🔗",t:"Direct fan > middlemen",d:"Bandcamp, Patreon, WhatsApp communities. Smaller but loyal fanbases = sustainable income."},
+];
+const SYNC=[
+  {p:"Music Gateway",f:"Free",a:"$500–$15k/placement",d:"Best for Afrobeats + world music."},
+  {p:"Musicbed",f:"Artist split",a:"$1k–$50k",d:"Premium. Brand partnerships, documentaries."},
+  {p:"COSON",f:"Free",a:"Royalties per play",d:"Nigerian copyright — register ALL your works."},
+  {p:"Pond5",f:"50% cut",a:"$200–$5k",d:"Stock music. Good for instrumental producers."},
+];
+const ART_PLATFORMS=[
+  {p:"ArtRooms Africa",t:"Gallery + Sales",a:"$200–$5,000/piece",d:"African-focused. Perfect for MJONGO abstracts."},
+  {p:"OpenSea",t:"NFT",a:"$100–∞",d:"Tokenise your paintings."},
+  {p:"Selar",t:"Digital Products",a:"₦5k–₦200k",d:"Nigerian marketplace. Art prints, brushes."},
+  {p:"Instagram/Shop",t:"Direct Sales",a:"You set price",d:"No platform fee. Best margins."},
+];
+const UPLIFT=[
+  "You are exactly where you need to be. The journey to ₦33M is in motion.",
+  "Your creativity is rare. Very few people make music AND paint with your depth.",
+  "Bad days are data. They tell you what to adjust, not to stop.",
+  "Fela made Zombie under persecution. Ásá recorded in a difficult year. Greatness is born in resistance.",
+  "Rest is strategy. Every forest grows between seasons.",
+  "Àṣẹ. It is already done. Your actions are closing the gap.",
+  "Every upload, every recording session, every canvas — it all compounds.",
+];
+const BOBO_MOODS=["😺 Happy","😸 Playful","😴 Sleepy","😾 Grumpy","🤒 Unwell","😻 Affectionate"];
+const OQ=[
+  {q:"What does right now feel like in your body?",opts:["🌱 Something about to open","🔥 Running at full speed","🌊 Still. Soft. Floating.","🌸 Tender. A little raw."]},
+  {q:"What do you most need right now?",opts:["💡 To be understood","⚡ To move fast","🌙 To rest deeply","🔥 To feel fully alive"]},
+  {q:"Your creative energy today?",opts:["🌺 Blooming slowly","🌪 Explosive, urgent","🌊 Going with the current","🌙 Gathering in the dark"]},
+  {q:"Where are you in your story?",opts:["✦ Beginning of something","⚡ Deep in the middle","🌅 Coming through","🌿 Between chapters"]},
+];
+const OEPS=[
+  {e:"🌸",ep:"BLOOM",t:"You need Excusez Moi",d:"Soft, unbothered energy. Something that doesn't need explaining. This is your season."},
+  {e:"🌿",ep:"FLOURISH",t:"You need Abeni",d:"You were asked for. You came. This is the moment of arrival."},
+  {e:"🔥",ep:"JAM",t:"You need Good Summer",d:"Pure joy as physical sensation. Fela meets Daft Punk. Permission granted."},
+  {e:"💙",ep:"BLOOM",t:"You need Angelina",d:"Something tender, something honest. Start there."},
+];
+let oCur=0,oAns=[];
+
+// ══════════════════════════════════════════════
+// AUDIO PLAYER
+// ══════════════════════════════════════════════
+const TRACKS=[
+  {n:'Excusez Moi',ep:'BLOOM',src:`${BASE}/excusez-moi.mp3`},
+  {n:'Angelina',ep:'BLOOM',src:`${BASE}/angelina.mp3`},
+  {n:'Love Is Coming For You',ep:'BLOOM',src:`${BASE}/love-is-coming-for-you.mp3`},
+  {n:'Go Come',ep:'FLOURISH',src:`${BASE}/go-come.mp3`},
+  {n:'Overtime',ep:'FLOURISH',src:`${BASE}/overtime.mp3`},
+  {n:'Abeni',ep:'FLOURISH',src:`${BASE}/abeni.mp3`},
+  {n:'Get My Body',ep:'JAM',src:`${BASE}/get-my-body.mp3`},
+  {n:'Good Summer',ep:'JAM',src:`${BASE}/good-summer.mp3`},
+  {n:'Joseline',ep:'JAM',src:`${BASE}/joseline.mp3`},
+];
+const AUD=new Audio();let curT=-1,playing=false;
+AUD.addEventListener('timeupdate',()=>{
+  const p=AUD.duration?AUD.currentTime/AUD.duration*100:0;
+  const pb=document.getElementById('pb-prog');if(pb){pb.value=p;pb.style.setProperty('--pv',p+'%');}
+  const pt=document.getElementById('pb-time');if(pt)pt.textContent=fmtT(AUD.currentTime);
+});
+AUD.addEventListener('ended',nextT);
+function playTrack(i){
+  document.querySelectorAll('.trow').forEach(r=>r.classList.remove('playing'));
+  const rows=document.querySelectorAll('.trow');if(rows[i])rows[i].classList.add('playing');
+  const t=TRACKS[i];curT=i;AUD.src=t.src;AUD.play().catch(()=>{});playing=true;
+  document.getElementById('pb-ep').textContent=t.ep;
+  document.getElementById('pb-track').textContent=t.n;
+  document.getElementById('pb-play').textContent='⏸';
+  document.getElementById('pbar').classList.add('show');
+  toast('♪ '+t.n);
+}
+function playUploaded(i){
+  const t=mTracks[i];if(!t)return;
+  AUD.src=t.src;AUD.play().catch(()=>{});playing=true;
+  document.getElementById('pb-ep').textContent=t.folder||'My Music';
+  document.getElementById('pb-track').textContent=t.name;
+  document.getElementById('pb-play').textContent='⏸';
+  document.getElementById('pbar').classList.add('show');
+}
+function togglePlay(){if(playing){AUD.pause();playing=false;document.getElementById('pb-play').textContent='▶';}else{AUD.play();playing=true;document.getElementById('pb-play').textContent='⏸';}}
+function prevT(){if(curT>0)playTrack(curT-1);}
+function nextT(){if(curT<TRACKS.length-1)playTrack(curT+1);}
+function seekTo(v){AUD.currentTime=AUD.duration*(v/100)||0;}
+
+// ══════════════════════════════════════════════
+// MODE & VIEW ROUTING
+// ══════════════════════════════════════════════
+function setMode(m){
+  mode=m;
+  document.body.classList.toggle('mj',m==='m');
+  document.getElementById('btn-e').className='mpb'+(m==='e'?' on-e':'');
+  document.getElementById('btn-m').className='mpb'+(m==='m'?' on-m':'');
+  document.querySelectorAll('.e-nav').forEach(el=>el.style.display=m==='e'?'':'none');
+  document.querySelectorAll('.m-nav').forEach(el=>el.style.display=m==='m'?'':'none');
+  document.getElementById('tb-name').textContent=m==='e'?'EMERSØN':'MJONGO';
+  document.getElementById('tb-sub').textContent=m==='e'?'✦ always alive':'⚡ command centre';
+  if(m==='m'){showView('v-m-home');renderMHome();}
+  else{showView('v-e-home');if(playing)document.getElementById('pbar').classList.add('show');}
+}
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const v=document.getElementById(id);if(v)v.classList.add('active');
+  currentView=id;
+  // Update nav tab highlight
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  const viewToTab={'v-e-home':0,'v-e-music':1,'v-e-art':2,'v-e-write':3,'v-e-oracle':4,'v-m-home':0,'v-m-plan':1,'v-m-money':2,'v-m-goals':3};
+  const eTabs=document.querySelectorAll('.nav-tab.e-nav');
+  const mTabs=document.querySelectorAll('.nav-tab.m-nav');
+  if(mode==='e'&&viewToTab[id]!==undefined&&eTabs[viewToTab[id]])eTabs[viewToTab[id]].classList.add('on');
+  if(mode==='m'&&viewToTab[id]!==undefined&&mTabs[viewToTab[id]])mTabs[viewToTab[id]].classList.add('on');
+  // Render on demand
+  if(id==='v-m-home')renderMHome();
+  if(id==='v-m-plan')renderPlan();
+  if(id==='v-m-intel'){renderNGX();renderSignals();}
+  if(id==='v-m-money')renderWealth();
+  if(id==='v-m-goals'){updateGoals();renderGoalList();}
+  if(id==='v-m-expenses')renderExpenses();
+  if(id==='v-m-music')renderMusicTab();
+  if(id==='v-m-soul')renderSoul();
+  if(id==='v-m-gas')renderGAS();
+  if(id==='v-m-bobo')renderBobo();
+  if(id==='v-m-neuro')renderNeuro();
+  if(id==='v-m-ideas')renderIdeas();
+  if(id==='v-m-reflect')renderReflect();
+  if(id==='v-notif')renderNotifs();
+  if(id==='v-e-music')renderMFolders();
+  if(id==='v-e-art')renderArtFolders();
+  if(id==='v-e-oracle')resetOracle();
+  if(id==='v-e-home'){const el=document.getElementById('e-aff');if(el)el.textContent=AFFIRMATIONS[affIdx];}
+}
+function moreMenu(){document.getElementById('more-modal').classList.add('open');}
+function closeMore(){document.getElementById('more-modal').classList.remove('open');}
+function navMore(id){closeMore();showView(id);}
+
+// ══════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════
+function tickClock(){const n=new Date();const el=document.getElementById('tb-clock');if(el)el.textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+tickClock();setInterval(tickClock,30000);
+
+// ══════════════════════════════════════════════
+// AFFIRMATIONS
+// ══════════════════════════════════════════════
+function nextAff(){affIdx=(affIdx+1)%AFFIRMATIONS.length;LS.set('mj_affidx',affIdx);const el=document.getElementById('e-aff');if(el)el.textContent=AFFIRMATIONS[affIdx];}
+
+// ══════════════════════════════════════════════
+// SONGWRITING
+// ══════════════════════════════════════════════
+function addSWIdea(){const inp=document.getElementById('sw-inp');const txt=inp.value.trim();if(!txt)return;swIdeas.unshift({id:Date.now(),text:txt,date:new Date().toLocaleDateString()});LS.set('mj_sw_ideas',swIdeas);inp.value='';renderSWIdeas();toast('Idea saved ✦');}
+function renderSWIdeas(){
+  const el=document.getElementById('sw-ideas');if(!el)return;
+  el.innerHTML=swIdeas.map(i=>`<div class="sw-card" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px">
+    <div style="font-family:'Space Mono',monospace;font-size:.38rem;letter-spacing:2px;color:var(--lilac);margin-bottom:5px">✦ ${i.date}</div>
+    <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:.92rem;line-height:1.5;color:var(--cream)">${i.text}</div>
+    <button onclick="swIdeas=swIdeas.filter(x=>x.id!==${i.id});LS.set('mj_sw_ideas',swIdeas);renderSWIdeas()" style="background:none;border:none;color:var(--muted);font-size:10px;cursor:pointer;margin-top:6px">Delete</button>
+  </div>`).join('');
+}
+function aiModify(mode){
+  const inp=document.getElementById('sw-ai-inp').value.trim();
+  if(!inp){toast('Enter a lyric or idea first');return;}
+  const out=document.getElementById('sw-ai-out');out.style.display='block';out.textContent='✦ thinking...';
+  setTimeout(()=>{
+    const R={
+      expand:`Expanding "${inp.substring(0,35)}...":\n\n"${inp}"\n— and I'm still learning what it means / to hold it all together / while the world keeps spinning / like a record in the dark\n\nChorus: "Even when the sun goes down / I carry what I've found / even when the words run out / I sing it loud"\n\nBridge: Afrobeat rhythm underneath, highlife guitar, Yoruba backing vocals.`,
+      rhyme:`Rhyme palette for "${inp.substring(0,25)}...":\n\nNear: mind/behind/find • light/night/right\nSlant: move/groove/prove • soul/whole/control\nFlow tip: 4-beat phrases, land on beats 2 and 4\n\n"I carry what I know / through the high and the low / Àṣẹ, let it flow / watch the seeds that I sow"`,
+      afro:`Afrobeat version:\n\nAdd call-and-response: "E don do / na me be this / Àṣẹ!"\nLayer: "Ayé!", "Oya!", "Àṣẹ!" as exclamations\nRhythm: syncopate syllables against the clave\n\nRef: how Fela used repetition as incantation. Every line should feel like it LANDS.`,
+      stoic:`Stoic reframe:\n\n"What is mine cannot be taken. What I make outlasts the making."\n\nSuggested lyric:\n"I do not ask the world to be kind\nI only ask my hands to know their task\nI build in silence / and the silence answers back"\n\n— Marcus Aurelius energy. Discipline as devotion.`
+    };
+    out.textContent=R[mode]||'✦ Done.';
+  },700);
+}
+
+// ══════════════════════════════════════════════
+// ORACLE
+// ══════════════════════════════════════════════
+function resetOracle(){
+  oCur=0;oAns=[];
+  for(let i=0;i<4;i++){const d=document.getElementById('od'+i);if(d)d.style.background='rgba(255,255,255,.15)';}
+  const oq=document.getElementById('o-q');const oo=document.getElementById('o-opts');const or=document.getElementById('o-result');
+  if(oq){oq.style.display='block';oq.textContent=OQ[0].q;}
+  if(oo){oo.style.display='grid';oo.innerHTML=OQ[0].opts.map((o,i)=>`<button onclick="oAnswer(${i})" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--lilac);font-size:.85rem;cursor:pointer;text-align:left;transition:all .2s">${o}</button>`).join('');}
+  if(or)or.style.display='none';
+}
+function oAnswer(optIdx){
+  oAns.push(optIdx);
+  const d=document.getElementById('od'+oCur);if(d)d.style.background='var(--pink)';
+  oCur++;
+  if(oCur<OQ.length){
+    const q=OQ[oCur];
+    const oq=document.getElementById('o-q');if(oq)oq.textContent=q.q;
+    const oo=document.getElementById('o-opts');if(oo)oo.innerHTML=q.opts.map((o,i)=>`<button onclick="oAnswer(${i})" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--lilac);font-size:.85rem;cursor:pointer;text-align:left;transition:all .2s">${o}</button>`).join('');
+  } else {
+    const r=OEPS[Math.floor(Math.random()*OEPS.length)];
+    document.getElementById('o-q').style.display='none';
+    document.getElementById('o-opts').style.display='none';
+    const or=document.getElementById('o-result');
+    or.style.display='block';
+    or.innerHTML=`<div style="font-size:2rem;margin-bottom:8px">${r.e}</div>
+      <div style="font-family:'Space Mono',monospace;font-size:.42rem;letter-spacing:3px;color:var(--lilac);margin-bottom:4px">${r.ep}</div>
+      <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:var(--pink);margin-bottom:8px">${r.t}</div>
+      <div style="font-size:12px;color:var(--lilac);line-height:1.6;margin-bottom:12px">${r.d}</div>
+      <button class="btn btn-ghost btn-sm" onclick="resetOracle()">Try again ↺</button>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// MJONGO HOME
+// ══════════════════════════════════════════════
+function renderMHome(){
+  const hr=TODAY.getHours();const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const ge=document.getElementById('m-greet');if(ge)ge.textContent=greet+', Joyce ✦';
+  const de=document.getElementById('m-date');if(de)de.textContent=TODAY.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+  const port=wealth.stocks.reduce((t,s)=>t+s.shares*s.price,0)+(wealth.savings||0);
+  const pe=document.getElementById('mh-port');if(pe)pe.textContent=fmtS(port);
+  const ga=goals.length?Math.round(goals.reduce((a,g)=>a+(g.saved||0)/g.target,0)/goals.length*100):0;
+  const ge2=document.getElementById('mh-goals');if(ge2)ge2.textContent=ga+'%';
+  const done=dailyTasks.filter(t=>t.done).length;
+  const te=document.getElementById('mh-tasks');if(te)te.textContent=done+'/'+dailyTasks.length;
+  const qe=document.getElementById('m-quote');if(qe){const q=QUOTES[TODAY.getDate()%QUOTES.length];qe.textContent='"'+q.t+'" — '+q.a;}
+}
+
+// ══════════════════════════════════════════════
+// DAILY PLAN
+// ══════════════════════════════════════════════
+function renderPlan(){
+  const dd=DPLAN()[WDAY];
+  const done=dailyTasks.filter(t=>t.done).length;
+  const pct=dailyTasks.length?Math.round(done/dailyTasks.length*100):0;
+  const th=document.getElementById('plan-theme');if(th)th.textContent=dd.theme;
+  const pb=document.getElementById('plan-bar');
+  if(pb)pb.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:12px;font-weight:700;color:${dd.color}">${done}/${dailyTasks.length} done</span><span style="font-size:11px;color:var(--muted)">${pct}%</span></div><div class="pbar"><div class="pfill" style="width:${pct}%;background:${dd.color}"></div></div>`;
+  const tl=document.getElementById('plan-tasks');if(!tl)return;
+  tl.innerHTML=[...dailyTasks].sort((a,b)=>a.time.localeCompare(b.time)).map((t,_)=>{
+    const i=dailyTasks.findIndex(x=>x.id===t.id);
+    const c={'Soul':'#9B5DE5','Finance':'#E8C547','Music':'#FF6B35','Art':'#00BBF9','Business':'#00F5D4','Invest':'#4CAF50','Creative':'#FF6B35'}[t.cat]||'#E8C547';
+    return`<div class="task-item" onclick="toggleTask(${i})" style="opacity:${t.done?.55:1}">
+      <div class="task-cb ${t.done?'done':''}" style="border-color:${t.done?c:'rgba(255,255,255,.2)'};background:${t.done?c:'transparent'}">${t.done?'✓':''}</div>
+      <div style="flex:1">
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:2px">
+          <span style="font-family:'Space Mono',monospace;font-size:.4rem;color:${c}">${t.time}</span>
+          <span class="tag" style="background:${c}18;color:${c};border:1px solid ${c}28">${t.cat}</span>
+        </div>
+        <div style="font-size:12px;color:${t.done?'var(--muted)':'var(--soft)'};text-decoration:${t.done?'line-through':'none'}">${t.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleTask(i){dailyTasks[i].done=!dailyTasks[i].done;LS.set('mj_plan_'+TODAY_KEY,dailyTasks);renderPlan();renderMHome();}
+function addTask(){
+  const txt=document.getElementById('nt-text').value.trim();if(!txt)return;
+  dailyTasks.push({id:Date.now(),time:document.getElementById('nt-time').value,text:txt,cat:document.getElementById('nt-cat').value,dur:30,done:false});
+  LS.set('mj_plan_'+TODAY_KEY,dailyTasks);document.getElementById('nt-text').value='';renderPlan();toast('Task added ✦');
+}
+function resetPlan(){dailyTasks=DPLAN()[WDAY].tasks.map((t,i)=>({...t,id:i,done:false}));LS.set('mj_plan_'+TODAY_KEY,dailyTasks);renderPlan();}
+
+// ══════════════════════════════════════════════
+// WEALTH
+// ══════════════════════════════════════════════
+function renderWealth(){
+  // Savings input
+  const si=document.getElementById('savings-input');if(si)si.value=wealth.savings||0;
+  // Income
+  const il=document.getElementById('income-list');if(il){
+    il.innerHTML=wealth.income.map((s,i)=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1;font-size:12px">${s.name}</div>
+        <div style="font-weight:700;font-size:12px;color:var(--teal)">${fmtS(s.amt)}</div>
+        <button onclick="deleteIncome(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px">×</button>
+      </div>`).join('');
+    const total=wealth.income.filter(s=>s.on!==false).reduce((a,s)=>a+s.amt,0);
+    il.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px;font-weight:700"><span>Monthly Total</span><span style="color:var(--teal)">${fmtS(total)}</span></div>`;
+  }
+  // Stocks
+  const sl=document.getElementById('stock-list');if(sl){
+    sl.innerHTML=wealth.stocks.length?wealth.stocks.map((s,i)=>`
+      <div class="stock-row">
+        <div style="font-weight:700;font-size:12px;width:65px">${s.ticker}</div>
+        <div style="flex:1;font-size:11px;color:var(--muted)">${s.shares} shares × ${fmtN(s.price)}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--teal)">${fmtS(s.shares*s.price)}</div>
+        <button onclick="deleteStock(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px">×</button>
+      </div>`).join('')+'<div style="font-size:11px;color:var(--muted);padding:6px 0">Total: '+fmtS(wealth.stocks.reduce((a,s)=>a+s.shares*s.price,0))+'</div>'
+      :'<div style="font-size:11px;color:var(--muted);padding:6px 0">No stocks yet.</div>';
+  }
+  // Invest tiers
+  const it=document.getElementById('inv-tiers');if(it){
+    it.innerHTML=INVEST_TIERS.map(t=>`
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--card);border:1px solid ${t.c}18;border-radius:10px;margin-bottom:7px">
+        <div style="width:8px;height:8px;border-radius:50%;background:${t.c};flex-shrink:0;margin-top:4px"></div>
+        <div><div style="font-size:12px;font-weight:700;color:${t.c};margin-bottom:3px">${t.n}</div><div style="font-size:11px;color:var(--muted);line-height:1.5">${t.a}</div></div>
+      </div>`).join('');
+  }
+}
+function addIncome(){
+  const n=document.getElementById('new-inc-name').value.trim();const a=parseFloat(document.getElementById('new-inc-amt').value)||0;
+  if(!n||!a)return;wealth.income.push({id:Date.now(),name:n,amt:a,on:true});LS.set('mj_wealth',wealth);
+  document.getElementById('new-inc-name').value='';document.getElementById('new-inc-amt').value='';renderWealth();toast('Income source added');
+}
+function addStock(){
+  const t=document.getElementById('st-ticker').value.trim().toUpperCase();
+  const p=parseFloat(document.getElementById('st-price').value)||0;
+  const s=parseFloat(document.getElementById('st-shares').value)||0;
+  if(!t||!p||!s)return;wealth.stocks.push({ticker:t,price:p,shares:s});LS.set('mj_wealth',wealth);
+  document.getElementById('st-ticker').value='';document.getElementById('st-price').value='';document.getElementById('st-shares').value='';
+  renderWealth();renderMHome();toast('Stock added ✦');
+}
+
+// ══════════════════════════════════════════════
+// GOALS
+// ══════════════════════════════════════════════
+function setGTarget(t){
+  goalTarget=t;
+  document.getElementById('gbl-ngn').style.borderColor=t==='ngn'?'rgba(240,192,64,.5)':'var(--border)';
+  document.getElementById('gbl-ngn').style.background=t==='ngn'?'rgba(240,192,64,.1)':'var(--card)';
+  document.getElementById('gbl-usd').style.borderColor=t==='usd'?'rgba(0,212,170,.5)':'var(--border)';
+  document.getElementById('gbl-usd').style.background=t==='usd'?'rgba(0,212,170,.08)':'var(--card)';
+  updateGoals();
+}
+function updateGoals(){
+  const target=goalTarget==='ngn'?33000000:33000000*1650;
+  const tLabel=goalTarget==='ngn'?'₦33M':'$33M';
+  const sav=parseFloat(document.getElementById('g-savings')?.value)||0;
+  const inc=parseFloat(document.getElementById('g-income')?.value)||108333;
+  const sur=Math.max(inc*.35,0);
+  const S=[
+    {i:'🎵',t:'Creative Empire',c:'#E8C547',d:'COSON + sync licensing + art sales + NGX',y1:`Register with COSON. Submit to Music Gateway. List art on ArtRooms Africa. Invest ₦${Math.round(sur*.4).toLocaleString()}/mo in NGX.`,y3:`Year 2-3: First sync placement ₦500k–₦2M. NGX portfolio compounding 30%+.`,y5:`Year 4-5: GAS Studio + MJONGO licensing. Approach ${tLabel}.`},
+    {i:'📈',t:'NGX Investor',c:'#00F5D4',d:'Aggressive NGX + mutual funds + dollar assets',y1:`DCA ₦${Math.round(sur*.5).toLocaleString()}/week on Bamboo. Target 35-50% p.a.`,y3:`Year 2-3: Compound returns. Move 20% gains to Risevest USD.`,y5:`Year 4-5: Portfolio maturity + land appreciation. Approach ${tLabel}.`},
+    {i:'🎧',t:'Studio Magnate',c:'#FF6B35',d:'Scale GAS Studio + Hermit & Baker publishing',y1:`GAS Studio at capacity. Revenue target: ₦2M/month. SOSEO + EMERSØN as anchors.`,y3:`Year 2: H&B publishing house. 5 artists @ 15% per release.`,y5:`Year 3-5: 20 artists. International beat licensing. Hit ${tLabel}.`},
+    {i:'🖼',t:'Digital Art Economy',c:'#9B5DE5',d:'Abstract painting + galleries + brand collabs',y1:`List 20 pieces on ArtRooms + OpenSea. Price ₦50k–₦500k. Target 2 sales/week.`,y3:`Year 2: Brand collab ₦200k–₦1M per project. Art consultancy.`,y5:`Year 3-5: International gallery. Limited edition drops. MJONGO as global brand.`},
+  ];
+  const el=document.getElementById('g-scenarios');if(!el)return;
+  const pct=target?Math.min(100,Math.round(sav/target*100)):0;
+  el.innerHTML=S.map(s=>`
+    <div class="scenario">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:1.2rem">${s.i}</span>
+        <div style="flex:1"><div style="font-weight:700;font-size:12px;color:${s.c}">${s.t}</div><div style="font-size:.65rem;color:var(--muted)">${s.d}</div></div>
+        <div style="font-weight:800;font-size:.9rem;color:${s.c}">${pct}%</div>
+      </div>
+      <div class="pbar" style="margin-bottom:8px"><div class="pfill" style="width:${pct}%;background:${s.c}"></div></div>
+      <details><summary style="font-size:11px;color:${s.c};cursor:pointer">▶ 5-year plan</summary>
+        <div style="font-size:11px;color:var(--muted);line-height:1.7;padding:8px 0">
+          <p style="margin-bottom:5px"><strong style="color:var(--soft)">Year 1:</strong> ${s.y1}</p>
+          <p style="margin-bottom:5px"><strong style="color:var(--soft)">Year 2-3:</strong> ${s.y3}</p>
+          <p><strong style="color:var(--soft)">Year 4-5:</strong> ${s.y5}</p>
+        </div>
+      </details>
+    </div>`).join('');
+}
+function renderGoalList(){
+  const el=document.getElementById('g-list');if(!el)return;
+  if(!goals.length){el.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px">No goals yet.</div>';return;}
+  el.innerHTML=goals.map((g,i)=>{
+    const p=Math.min(100,Math.round((g.saved||0)/g.target*100));
+    return`<div class="goal-item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <div style="font-size:12px;font-weight:700">${g.name}</div>
+        <div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;font-weight:700;color:${p>=100?'var(--green)':'var(--gold)'}">${p}%</span><button onclick="deleteGoal(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button></div>
+      </div>
+      <div class="pbar" style="margin-bottom:6px"><div class="pfill" style="width:${p}%;background:${p>=100?'var(--green)':'var(--gold)'}"></div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:11px;color:var(--muted)">${fmtS(g.saved||0)} / ${fmtS(g.target)}</span>
+        <input type="number" class="inp" placeholder="+₦" style="width:80px;font-size:11px" onchange="addToGoal(${i},+this.value);this.value=''">
+      </div>
+    </div>`;
+  }).join('');
+}
+function addToGoal(i,v){if(!v||isNaN(v))return;goals[i].saved=(goals[i].saved||0)+v;LS.set('mj_goals',goals);renderGoalList();renderMHome();toast('+'+fmtS(v)+' saved ✦');}
+function addGoal(){
+  const n=document.getElementById('ng-name').value.trim();const t=parseFloat(document.getElementById('ng-target').value)||0;
+  if(!n||!t)return;goals.push({name:n,target:t,saved:0});LS.set('mj_goals',goals);
+  document.getElementById('ng-name').value='';document.getElementById('ng-target').value='';renderGoalList();renderMHome();toast('Goal added 🎯');
+}
+
+// ══════════════════════════════════════════════
+// NGX + SIGNALS
+// ══════════════════════════════════════════════
+function renderNGX(){
+  const el=document.getElementById('ngx-list');if(!el)return;
+  el.innerHTML=NGX.map(s=>`
+    <div class="stock-row">
+      <div style="font-weight:700;font-size:11px;width:60px">${s.t}</div>
+      <div style="flex:1;font-size:10px;color:var(--muted)">${s.n}</div>
+      <span class="tag" style="background:${s.s==='BUY'?'rgba(34,197,94,.15)':'rgba(232,197,71,.15)'};color:${s.s==='BUY'?'var(--green)':'var(--gold)'};border:1px solid ${s.s==='BUY'?'rgba(34,197,94,.25)':'rgba(232,197,71,.2)'}">${s.s}</span>
+      <div style="font-size:11px;font-weight:700;width:55px;text-align:right">₦${s.p.toLocaleString()}</div>
+      <div style="font-size:10px;width:40px;text-align:right;color:${s.c>=0?'var(--green)':'var(--red)'}">${s.c>=0?'+':''}${s.c}%</div>
+    </div>`).join('');
+}
+function renderSignals(){
+  const el=document.getElementById('signals-list');if(!el)return;
+  const cols={BUY:'#22c55e','PROTECT IP':'#E8C547','MONETIZE NOW':'#FF6B35',URGENT:'#ef4444',POSITION:'#9B5DE5'};
+  el.innerHTML=SIGNALS.map(s=>`
+    <div style="padding:10px 12px;background:var(--card);border:1px solid ${(cols[s.s]||'#E8C547')}18;border-radius:10px;margin-bottom:7px">
+      <div style="display:flex;gap:6px;margin-bottom:5px"><span class="tag" style="background:${(cols[s.s]||'#E8C547')}18;color:${cols[s.s]||'#E8C547'};border:1px solid ${(cols[s.s]||'#E8C547')}25">${s.s}</span><span class="tag" style="background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)">${s.c}</span></div>
+      <div style="font-size:12px;font-weight:600">${s.h}</div>
+    </div>`).join('');
+}
+function refreshNGX(){toast('Intel refreshed ↺');renderNGX();}
+
+// ══════════════════════════════════════════════
+// BANK ANALYSER
+// ══════════════════════════════════════════════
+function bankDrop(e){
+  e.preventDefault();
+  const f=e.dataTransfer.files[0];
+  if(!f)return;
+  processBankFile(f);
+}
+
+// Input change handler
+document.addEventListener('DOMContentLoaded',function(){
+  const bi=document.getElementById('b-file');
+  if(bi)bi.addEventListener('change',function(){
+    if(this.files&&this.files[0])processBankFile(this.files[0]);
+  });
+});
+
+function processBankFile(file){
+  const fn=document.getElementById('b-filename');
+  if(fn){fn.style.display='block';fn.textContent='📄 '+file.name+' ('+Math.round(file.size/1024)+'KB) — ready to analyse';}
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+    readPDF(file);
+  } else {
+    const r=new FileReader();
+    r.onload=function(ev){
+      const el=document.getElementById('b-paste');
+      if(el)el.value=ev.target.result;
+      toast('Statement loaded ✦');
+    };
+    r.readAsText(file);
+  }
+}
+
+// PDF reading using PDF.js loaded from CDN
+function readPDF(file){
+  const loading=document.getElementById('b-loading');
+  if(loading)loading.style.display='block';
+  const paste=document.getElementById('b-paste');
+  
+  // Load PDF.js dynamically if not already loaded
+  if(typeof pdfjsLib==='undefined'){
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.onload=function(){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      extractPDFText(file,paste,loading);
+    };
+    script.onerror=function(){
+      // PDF.js failed to load — fallback to raw text read
+      if(loading)loading.style.display='none';
+      const r=new FileReader();
+      r.onload=function(ev){if(paste)paste.value=ev.target.result;toast('Loaded (text mode) ✦');};
+      r.readAsText(file);
+    };
+    document.head.appendChild(script);
+  } else {
+    extractPDFText(file,paste,loading);
+  }
+}
+
+function extractPDFText(file,pasteEl,loadingEl){
+  const reader=new FileReader();
+  reader.onload=async function(ev){
+    try{
+      const typedArray=new Uint8Array(ev.target.result);
+      const pdf=await pdfjsLib.getDocument({data:typedArray}).promise;
+      let fullText='';
+      const total=pdf.numPages;
+      for(let p=1;p<=total;p++){
+        const page=await pdf.getPage(p);
+        const tc=await page.getTextContent();
+        const pageText=tc.items.map(function(i){return i.str;}).join(' ');
+        fullText+=pageText+'\n';
+      }
+      if(pasteEl)pasteEl.value=fullText.trim();
+      if(loadingEl)loadingEl.style.display='none';
+      toast('PDF read — '+total+' pages ✦');
+    }catch(err){
+      if(loadingEl)loadingEl.style.display='none';
+      toast('Could not read PDF — try pasting text');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function analyseBank(){
+  const text=document.getElementById('b-paste').value.trim();
+  if(!text){toast('Upload a file or paste your statement first');return;}
+  
+  const loading=document.getElementById('b-loading');
+  if(loading)loading.style.display='none';
+  const res=document.getElementById('b-result');
+  res.style.display='block';
+  res.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">⚡ Analysing your spending...</div>';
+
+  setTimeout(function(){
+    const lines=text.split('\n').filter(function(l){return l.trim();});
+    
+    // Extract all numbers
+    const nums=[];
+    lines.forEach(function(l){
+      const m=l.match(/[\d,]+\.?\d*/g);
+      if(m)m.forEach(function(x){
+        const n=parseFloat(x.replace(/,/g,''));
+        if(n>100&&n<50000000)nums.push(n);
+      });
+    });
+
+    // Spending categories — detect keywords in each line
+    const CATS={
+      'Food & Dining':     ['restaurant','food','eat','kfc','domino','chicken','market','grocery','supermarket','shoprite','eatery','canteen','cafe','pizza','burger'],
+      'Transport':         ['uber','bolt','transport','fuel','petrol','diesel','taxi','bus','okada','ride','travel','airfare','flight','airways'],
+      'Utilities & Bills': ['electricity','nepa','disco','dstv','startimes','airtime','data','mtn','airtel','glo','9mobile','wifi','internet','cable','subscription'],
+      'Health & Medical':  ['pharmacy','hospital','clinic','health','doctor','dental','medic','drug','chemist','lab'],
+      'Shopping':          ['shopping','mall','fashion','clothes','shoe','bag','jumia','konga','amazon','online'],
+      'Entertainment':     ['netflix','spotify','apple','cinema','event','ticket','game','bar','club','lounge'],
+      'Transfer & Savings':['transfer','savings','piggy','bamboo','cowrywise','investment','deposit'],
+      'ATM & Cash':        ['atm','cash','withdrawal','pos'],
+    };
+
+    const catTotals={};
+    const catCounts={};
+    Object.keys(CATS).forEach(function(cat){catTotals[cat]=0;catCounts[cat]=0;});
+    catTotals['Other']=0;catCounts['Other']=0;
+
+    const allAmounts=[];
+    let debitTotal=0;let creditTotal=0;
+
+    lines.forEach(function(line){
+      const ll=line.toLowerCase();
+      const m=line.match(/[\d,]+\.?\d*/g);
+      if(!m)return;
+      m.forEach(function(x){
+        const n=parseFloat(x.replace(/,/g,''));
+        if(n<500||n>10000000)return;
+        allAmounts.push(n);
+
+        // Try to classify
+        let matched=false;
+        for(const cat in CATS){
+          if(CATS[cat].some(function(kw){return ll.includes(kw);})){
+            catTotals[cat]+=n;catCounts[cat]++;matched=true;break;
+          }
+        }
+        // Debit vs credit heuristic
+        if(ll.includes('debit')||ll.includes('dr')||ll.includes('withdrawal'))debitTotal+=n;
+        else if(ll.includes('credit')||ll.includes('cr')||ll.includes('deposit'))creditTotal+=n;
+
+        if(!matched){catTotals['Other']+=n;catCounts['Other']++;}
+      });
+    });
+
+    const totalSpend=allAmounts.reduce(function(a,b){return a+b;},0);
+    const biggest=Math.max.apply(null,allAmounts.concat([0]));
+    const avg=allAmounts.length?totalSpend/allAmounts.length:0;
+    const savR=creditTotal>0?Math.max(0,Math.round((creditTotal-debitTotal)/creditTotal*100)):0;
+
+    // Sort categories by total
+    const sortedCats=Object.keys(catTotals)
+      .filter(function(c){return catTotals[c]>0;})
+      .sort(function(a,b){return catTotals[b]-catTotals[a];});
+
+    // Top spender
+    const topCat=sortedCats[0]||'Other';
+
+    // Build category bars
+    const maxCatVal=sortedCats.length?catTotals[sortedCats[0]]:1;
+    const CAT_COLORS={
+      'Food & Dining':'#FF6B35','Transport':'#00BBF9','Utilities & Bills':'#E8C547',
+      'Health & Medical':'#F15BB5','Shopping':'#9B5DE5','Entertainment':'#00F5D4',
+      'Transfer & Savings':'#22c55e','ATM & Cash':'#f59e0b','Other':'rgba(255,255,255,.4)'
+    };
+
+    const catBars=sortedCats.map(function(cat){
+      const pct=Math.round(catTotals[cat]/maxCatVal*100);
+      const sharePct=totalSpend>0?Math.round(catTotals[cat]/totalSpend*100):0;
+      const col=CAT_COLORS[cat]||'#E8C547';
+      return '<div style="margin-bottom:10px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'
+        +'<span style="font-size:11px;color:var(--cream)">'+cat+'</span>'
+        +'<div style="display:flex;gap:8px;align-items:center">'
+        +'<span style="font-size:10px;color:var(--muted)">'+catCounts[cat]+' txns</span>'
+        +'<span style="font-size:11px;font-weight:700;color:'+col+'">'+fmtS(Math.round(catTotals[cat]))+' ('+sharePct+'%)</span>'
+        +'</div></div>'
+        +'<div class="pbar"><div class="pfill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+        +'</div>';
+    }).join('');
+
+    res.innerHTML=
+      '<div class="g3" style="margin-bottom:14px">'
+        +'<div class="stat"><div class="stat-val" style="font-size:.9rem">'+allAmounts.length+'</div><div class="stat-lbl">Transactions</div></div>'
+        +'<div class="stat"><div class="stat-val" style="font-size:.9rem">'+fmtS(Math.round(biggest))+'</div><div class="stat-lbl">Largest</div></div>'
+        +'<div class="stat"><div class="stat-val" style="font-size:.9rem;color:'+(savR>20?'var(--green)':'var(--red)')+'">'+savR+'%</div><div class="stat-lbl">Savings Est.</div></div>'
+      +'</div>'
+
+      +'<div class="analysis-box" style="margin-bottom:10px">'
+        +'<h4>📊 Spending by Category</h4>'
+        +(catBars||'<p style="color:var(--muted)">No category data found — try pasting more detailed statement text.</p>')
+      +'</div>'
+
+      +'<div class="analysis-box" style="margin-bottom:10px">'
+        +'<h4>💡 Observations</h4>'
+        +'<p>• <strong>'+allAmounts.length+'</strong> transactions detected. Average: <strong>'+fmtS(Math.round(avg))+'</strong></p>'
+        +'<p>• Biggest spend category: <strong style="color:'+(CAT_COLORS[topCat]||'#E8C547')+'">'+topCat+'</strong></p>'
+        +(savR<20?'<p>⚠️ <strong>Savings rate looks below 20%.</strong> Push to 30%+ to reach your ₦33M goal on time.</p>':'<p>✅ Savings rate looks healthy. Keep it up and compound into NGX.</p>')
+        +'<p>• Review your top 2 categories — small cuts there have the biggest impact.</p>'
+      +'</div>'
+
+      +'<div class="analysis-box">'
+        +'<h4>🎯 Your Action Plan</h4>'
+        +'<p>1. Cut <strong>'+topCat+'</strong> spending by 15% this month.</p>'
+        +'<p>2. Automate ₦10k–₦20k/week to PiggyVest or Bamboo.</p>'
+        +'<p>3. Emergency fund first — 3 months expenses locked before investing.</p>'
+        +'<p>4. DCA into NGX weekly — consistent small buys beat timing the market.</p>'
+        +'<p>5. Log every expense in the Expenses tab to track patterns weekly.</p>'
+      +'</div>';
+
+    toast('Analysis complete ✦');
+  }, 400);
+}
+
+// ══════════════════════════════════════════════
+// EXPENSES
+// ══════════════════════════════════════════════
+function renderExpenses(){
+  const thisMonth=expenses.filter(e=>{
+    const d=new Date(e.date+'T00:00:00');
+    return d.getMonth()===TODAY.getMonth()&&d.getFullYear()===TODAY.getFullYear();
+  });
+  const total=thisMonth.reduce((a,e)=>a+e.amount,0);
+  const inc=wealth.income.filter(s=>s.on!==false).reduce((a,s)=>a+s.amt,0);
+  const rate=inc?Math.max(0,Math.round((inc-total)/inc*100)):0;
+  const te=document.getElementById('exp-total');if(te)te.textContent=fmtS(total);
+  const re=document.getElementById('exp-rate');if(re){re.textContent=rate+'%';re.style.color=rate>20?'var(--green)':'var(--red)';}
+  const el=document.getElementById('exp-list');if(!el)return;
+  const CATS={food:'🛒',transport:'🚗',health:'💊',medical:'🏥',cat:'🐾',studio:'🎧',bills:'📱',savings:'💰',invest:'📈',other:'📦'};
+  el.innerHTML=expenses.slice(0,30).map((e,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px">
+      <span style="font-size:1rem">${CATS[e.cat]||'📦'}</span>
+      <div style="flex:1"><div style="font-size:12px">${e.label}</div><div style="font-size:.6rem;color:var(--muted);font-family:'Space Mono',monospace">${e.date}</div></div>
+      <div style="font-size:12px;font-weight:700;color:var(--red)">${fmtS(e.amount)}</div>
+      <button onclick="deleteExpense(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button>
+    </div>`).join('');
+  if(!expenses.length)el.innerHTML='<div style="font-size:11px;color:var(--muted);padding:8px">No expenses logged yet.</div>';
+  const expDate=document.getElementById('exp-date');if(expDate&&!expDate.value)expDate.valueAsDate=TODAY;
+}
+function addExp(){
+  const l=document.getElementById('exp-lbl').value.trim();const a=parseFloat(document.getElementById('exp-amt').value)||0;
+  if(!l||!a)return;
+  expenses.unshift({label:l,amount:a,cat:document.getElementById('exp-cat').value,date:document.getElementById('exp-date').value||TODAY.toISOString().split('T')[0]});
+  LS.set('mj_expenses',expenses);document.getElementById('exp-lbl').value='';document.getElementById('exp-amt').value='';
+  renderExpenses();toast('Expense logged ✦');
+}
+function deleteExpense(i){expenses.splice(i,1);LS.set('mj_expenses',expenses);renderExpenses();}
+
+// ══════════════════════════════════════════════
+// MUSIC WORLD TABS
+// ══════════════════════════════════════════════
+function setMTab(t,btn){
+  mTab=t;
+  document.querySelectorAll('#v-m-music .btn').forEach(b=>{b.className='btn btn-ghost btn-sm';});
+  if(btn){btn.className='btn btn-m btn-sm';}
+  renderMusicTab();
+}
+function setSTab(t,btn){
+  sTab=t;if(breathInterval){clearInterval(breathInterval);breathInterval=null;}
+  document.querySelectorAll('#v-m-soul .btn').forEach(b=>{b.className='btn btn-ghost btn-sm';});
+  if(btn)btn.className='btn btn-m btn-sm';
+  renderSoul();
+}
+function setGasTab(t,btn){
+  gasTab=t;
+  document.querySelectorAll('#v-m-gas .btn').forEach(b=>{b.className='btn btn-ghost btn-sm';});
+  if(btn)btn.className='btn btn-m btn-sm';
+  renderGAS();
+}
+function renderMusicTab(){
+  const el=document.getElementById('music-tab-body');if(!el)return;
+  if(mTab==='news'){
+    el.innerHTML=MUSIC_NEWS.map(n=>`<div style="background:var(--card);border:1px solid ${n.c}18;border-radius:10px;padding:12px;margin-bottom:8px"><div style="display:flex;gap:6px;margin-bottom:6px"><span class="tag" style="background:${n.c}15;color:${n.c};border:1px solid ${n.c}22">${n.tag}</span></div><div style="font-size:12px;font-weight:700;margin-bottom:4px">${n.h}</div><div style="font-size:11px;color:var(--muted);line-height:1.6">${n.d}</div></div>`).join('');
+  } else if(mTab==='discogs'){
+    el.innerHTML='<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Rare records EMERSØN should know — across African + global traditions</div>'+
+    DISCOGS.map(r=>`<div class="rec-card"><div class="rec-art" style="background:linear-gradient(135deg,rgba(232,97,154,.2),rgba(201,168,232,.1))">${r.e}</div><div style="flex:1"><div style="font-size:12px;font-weight:700;margin-bottom:2px">${r.t}</div><div style="font-size:.6rem;color:var(--muted);margin-bottom:3px">${r.y} · ${r.g}</div><div style="font-size:11px;color:var(--soft);line-height:1.5">${r.w}</div><div style="font-size:10px;color:var(--gold);margin-top:3px">${r.r}</div></div></div>`).join('');
+  } else if(mTab==='future'){
+    el.innerHTML=FUTURE_MUSIC.map(f=>`<div class="mcard" style="border:1px solid rgba(0,212,170,.12);margin-bottom:8px"><div style="font-size:1.3rem;margin-bottom:6px">${f.i}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px">${f.t}</div><div style="font-size:11px;color:var(--muted);line-height:1.6">${f.d}</div></div>`).join('');
+  } else if(mTab==='sync'){
+    el.innerHTML=SYNC.map(s=>`<div class="mcard" style="border:1px solid rgba(241,91,181,.12);margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-size:12px;font-weight:700">${s.p}</div><div style="font-size:11px;font-weight:700;color:#F15BB5">${s.a}</div></div><div style="font-size:11px;color:var(--muted)">${s.d}</div></div>`).join('');
+  } else if(mTab==='art-work'){
+    el.innerHTML=ART_PLATFORMS.map(a=>`<div class="mcard" style="border:1px solid rgba(0,187,249,.12);margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div><div style="font-size:12px;font-weight:700">${a.p}</div><div style="font-size:.6rem;color:var(--muted)">${a.t}</div></div><div style="font-size:11px;font-weight:700;color:#00BBF9">${a.a}</div></div><div style="font-size:11px;color:var(--muted)">${a.d}</div></div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+// SOUL / MEDITATION
+// ══════════════════════════════════════════════
+function renderSoul(){
+  const el=document.getElementById('soul-body');if(!el)return;
+  if(sTab==='breathe'){
+    el.innerHTML=`<div class="med-room">
+      <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:.95rem;color:var(--lilac);margin-bottom:14px">The Meditation Room</div>
+      <div class="breath-orb" id="b-orb">🧘</div>
+      <div id="b-text" style="font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:3px;color:var(--muted)">PRESS START</div>
+      <div id="b-count" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-ghost btn-sm" onclick="startBreath(4,4,4,4)">Box 4-4-4-4</button>
+        <button class="btn btn-ghost btn-sm" onclick="startBreath(4,0,6,0)">4-6 Calm</button>
+        <button class="btn btn-ghost btn-sm" onclick="startBreath(4,7,8,0)">4-7-8 Sleep</button>
+        <button class="btn btn-ghost btn-sm" onclick="stopBreath()">Stop</button>
+      </div>
+    </div>`;
+  } else if(sTab==='affirm'){
+    el.innerHTML=`<div class="aff-wrap" style="margin-bottom:12px"><div class="aff-quote">${AFFIRMATIONS[affIdx]}</div><button class="btn btn-ghost btn-sm" onclick="nextAff();renderSoul()" style="margin-top:10px">Next ↺</button></div>`+
+    AFFIRMATIONS.map(a=>`<div class="stoic-item" style="border-color:rgba(232,97,154,.3)"><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:.9rem;color:var(--cream);line-height:1.6">${a}</div></div>`).join('');
+  } else if(sTab==='stoic'){
+    el.innerHTML=`<div style="padding:8px 12px;background:rgba(0,212,170,.06);border-radius:8px;font-size:11px;color:var(--muted);margin-bottom:12px">Master what you control. Release what you cannot. Act with virtue.</div>`+
+    STOICS.map(q=>`<div class="stoic-item"><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:.88rem;color:var(--soft);line-height:1.6;margin-bottom:4px">"${q.t}"</div><div style="font-family:'Space Mono',monospace;font-size:.4rem;letter-spacing:1px;color:var(--teal)">— ${q.a}</div></div>`).join('');
+  } else if(sTab==='clean'){
+    const ci=LS.get('mj_clean_'+TODAY_KEY,{});
+    const rooms=['🛏 Bedroom','🍽 Kitchen','🛁 Bathroom','🪟 Living Room','🌿 Upstairs','🚿 Staircase','🐱 Bobo Area','📚 Studio / Desk'];
+    el.innerHTML=`<div style="font-size:11px;color:var(--muted);margin-bottom:10px">A clear space creates a clear mind. Check off as you go.</div>`+
+    rooms.map(r=>{const k=r.replace(/\W/g,'');const d=ci[k];return`<div class="ci" onclick="toggleClean('${k}')"><div class="cicb ${d?'done':''}">${d?'✓':''}</div><span style="font-size:13px;color:${d?'var(--muted)':'var(--cream)'};text-decoration:${d?'line-through':'none'}">${r}</span>${d?'<span style="margin-left:auto;font-size:10px;color:var(--teal)">Done ✓</span>':''}</div>`;}).join('')+
+    `<button onclick="resetClean()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:6px 0">Reset list</button>`;
+  } else if(sTab==='audhd'){
+    el.innerHTML=`<div style="background:rgba(155,93,229,.08);border:1px solid rgba(155,93,229,.18);border-radius:12px;padding:14px;margin-bottom:12px">
+        <div style="font-weight:700;font-size:12px;color:#9B5DE5;margin-bottom:5px">AUDHD Support Mode</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">Your brain notices everything. You're wired for creativity. These tools help you focus and thrive.</div>
+      </div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-size:11px;font-weight:700;margin-bottom:8px">⏱ Focus Timer</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="setReminder(5)">5 min</button>
+          <button class="btn btn-ghost btn-sm" onclick="setReminder(15)">15 min</button>
+          <button class="btn btn-ghost btn-sm" onclick="setReminder(25)">25 min</button>
+          <button class="btn btn-ghost btn-sm" onclick="setReminder(45)">45 min</button>
+        </div>
+        <div id="rem-status" style="font-size:11px;color:var(--muted);margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;margin-bottom:8px">💡 Strategies</div>
+        ${['Use body doubling — work with music or white noise on','Break tasks into 5-minute micro-steps','Reward yourself IMMEDIATELY after completing a task','Your hyperfocus is a superpower — channel it into studio time','Write everything down. Your brain is for ideas, not storage.','Noise-cancelling headphones + lo-fi = deep work mode'].map(s=>`<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--soft)"><span style="color:var(--teal)">✦</span>${s}</div>`).join('')}
+      </div>`;
+  } else if(sTab==='uplift'){
+    el.innerHTML=UPLIFT.map(u=>`<div class="aff-wrap" style="margin-bottom:8px;padding:14px"><div class="aff-quote" style="font-size:.88rem">${u}</div></div>`).join('');
+  }
+}
+function toggleClean(k){const ci=LS.get('mj_clean_'+TODAY_KEY,{});ci[k]=!ci[k];LS.set('mj_clean_'+TODAY_KEY,ci);renderSoul();if(ci[k])toast('Space cleaner ✓');}
+function resetClean(){LS.set('mj_clean_'+TODAY_KEY,{});renderSoul();}
+function startBreath(i,h,e,ho){
+  if(breathInterval)clearInterval(breathInterval);
+  const phases=[{l:'INHALE',d:i,big:true},{l:'HOLD',d:h,big:true},{l:'EXHALE',d:e,big:false},{l:'HOLD',d:ho||0,big:false}].filter(p=>p.d>0);
+  let pi=0,ps=0;breathCount=0;
+  function tick(){
+    const p=phases[pi];const orb=document.getElementById('b-orb');const bt=document.getElementById('b-text');
+    if(!orb)return;
+    orb.style.transform=p.big?'scale(1.35)':'scale(1)';
+    orb.style.boxShadow=p.big?'0 0 28px rgba(155,93,229,.4)':'none';
+    if(bt)bt.textContent=p.l+' — '+(p.d-ps)+'s';
+    ps++;if(ps>=p.d){ps=0;pi=(pi+1)%phases.length;if(pi===0){breathCount++;const bc=document.getElementById('b-count');if(bc)bc.textContent=breathCount+' cycles complete';}}
+  }
+  tick();breathInterval=setInterval(tick,1000);
+}
+function stopBreath(){if(breathInterval){clearInterval(breathInterval);breathInterval=null;}const orb=document.getElementById('b-orb');if(orb){orb.style.transform='scale(1)';orb.style.boxShadow='none';}const bt=document.getElementById('b-text');if(bt)bt.textContent='PAUSED';}
+function setReminder(m){
+  if(reminderTimeout)clearTimeout(reminderTimeout);
+  const rs=document.getElementById('rem-status');if(rs)rs.textContent='⏱ Set for '+m+' minutes';
+  reminderTimeout=setTimeout(()=>{toast('⏱ '+m+' min done!');if(Notification&&Notification.permission==='granted')new Notification('EMERSØN',{body:'Your '+m+'-minute focus block is complete!'});const rss=document.getElementById('rem-status');if(rss)rss.textContent='Done! Take a breath.';},m*60000);
+}
+
+// ══════════════════════════════════════════════
+// GAS STUDIO
+// ══════════════════════════════════════════════
+
+function renderGAS(){
+  const el=document.getElementById('gas-body');if(!el)return;
+  const rev=gasBookings.filter(b=>b.paid).reduce((a,b)=>a+b.amount,0);
+  const re=document.getElementById('gas-rev');if(re)re.textContent=fmtS(rev);
+  if(gasTab==='clients'){
+    el.innerHTML=gasClients.map((c,i)=>`
+      <div class="client-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="width:36px;height:36px;border-radius:10px;background:${c.color}20;border:1px solid ${c.color}40;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:${c.color};flex-shrink:0">${c.avatar}</div>
+          <div style="flex:1"><div style="font-weight:700;font-size:12px">${c.name} <span style="font-weight:400;color:var(--muted)">/ ${c.alias}</span></div><div style="font-size:.6rem;color:var(--muted)">${c.genre} · ${c.status}</div></div>
+          <span class="tag" style="background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)">${c.status}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);padding:7px;background:rgba(255,255,255,.03);border-radius:7px">${c.notes}</div>
+      </div>`).join('')+
+      `<button class="btn btn-m btn-sm" onclick="addGASClient()" style="margin-top:8px">+ New Client</button>`;
+  } else if(gasTab==='bookings'){
+    el.innerHTML=`<div style="font-size:11px;color:var(--muted);margin-bottom:8px">${gasBookings.length} bookings</div>`+
+    (gasBookings.length?gasBookings.map((b,i)=>`<div class="mcard" style="margin-bottom:7px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px;font-weight:700">${b.client}</div><div style="font-size:10px;color:var(--muted)">${b.service} · ${b.date}</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:${b.paid?'var(--green)':'var(--red)'}">${fmtS(b.amount)}</div><div style="font-size:10px;color:var(--muted)">${b.paid?'Paid':'Pending'}</div></div></div>`).join(''):'<div style="font-size:11px;color:var(--muted)">No bookings yet.</div>')+
+    `<button class="btn btn-m btn-sm" onclick="addGASBooking()" style="margin-top:8px">+ Add Booking</button>`;
+  } else if(gasTab==='services'){
+    const services=[{n:'Recording',p:25000,u:'per hour',c:'#FF6B35',i:'🎙'},{n:'Mixing',p:350000,u:'per song',c:'#E8C547',i:'🎚'},{n:'Mastering',p:200000,u:'per track',c:'#00BBF9',i:'💿'},{n:'Production',p:0,u:'negotiable',c:'#9B5DE5',i:'🎧'}];
+    el.innerHTML=services.map(s=>`<div class="mcard" style="display:flex;align-items:center;gap:10px;margin-bottom:7px;border:1px solid ${s.c}18"><span style="font-size:1.3rem">${s.i}</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:${s.c}">${s.n}</div><div style="font-size:10px;color:var(--muted)">${s.u}</div></div><div style="font-weight:800;font-size:.95rem;color:${s.c}">${s.p?fmtS(s.p):'—'}</div></div>`).join('');
+  } else if(gasTab==='hb'){
+    el.innerHTML=`<div style="font-weight:800;font-size:.95rem;margin-bottom:10px">⬡ Hermit &amp; Baker</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:12px">Media · Music Publishing · Art Curation</div>
+      <div class="mcard" style="margin-bottom:8px">
+        <div style="font-size:11px;font-weight:700;margin-bottom:8px;color:var(--teal)">Business Idea Modifier</div>
+        <textarea class="inp" id="hb-idea" placeholder="Describe your business idea…" rows="3" style="margin-bottom:8px"></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-m btn-sm" onclick="modifyHBIdea('profit')">Profit Plan</button>
+          <button class="btn btn-ghost btn-sm" onclick="modifyHBIdea('scale')">Scale It</button>
+          <button class="btn btn-ghost btn-sm" onclick="modifyHBIdea('passive')">Passive Income</button>
+        </div>
+        <div class="ai-out" id="hb-out"></div>
+      </div>`;
+  }
+}
+function addGASClient(){const n=prompt('Client name:');const a=prompt('Alias/project name:');if(!n)return;gasClients.push({id:Date.now(),name:n,alias:a||n,avatar:n[0].toUpperCase(),color:'#00F5D4',genre:'',plan:'',status:'Active',notes:'New client'});LS.set('mj_gas_clients',gasClients);renderGAS();toast('Client added ✦');}
+function addGASBooking(){const c=prompt('Client name:');const s=prompt('Service:');const a=parseFloat(prompt('Amount (₦):')||0);if(!c)return;gasBookings.unshift({id:Date.now(),client:c,service:s||'Session',amount:a||0,date:new Date().toLocaleDateString(),paid:false});LS.set('mj_gas_bookings',gasBookings);renderGAS();toast('Booking added');}
+function modifyHBIdea(mode){
+  const inp=document.getElementById('hb-idea').value.trim();if(!inp){toast('Enter an idea first');return;}
+  const out=document.getElementById('hb-out');out.style.display='block';out.textContent='⚡ analysing...';
+  setTimeout(()=>{
+    const R={
+      profit:`Profit path for "${inp.substring(0,30)}...":\n\n1. Revenue streams: service fees + retainer + % of client revenue\n2. Keep overheads minimal — remote-first, no unnecessary rent\n3. Pricing: start at market rate, raise 20% every 6 months\n4. Target margin: 60%+ net on services\n5. Cash flow: charge 50% upfront always`,
+      scale:`Scale strategy:\n\n1. Document everything — make the process repeatable\n2. Hire intern first, not full-time\n3. Productize: fixed-price packages > hourly rates\n4. Distribution: 1 strong referral partner beats 10 cold outreach\n5. MJONGO brand = marketing moat. Use it.`,
+      passive:`Passive income angles:\n\n1. License the output — not just services\n2. Royalties from co-produced music via COSON\n3. Art licensing to brands and media\n4. Course/template: "How to X" from your expertise\n5. Invest studio revenue into NGX monthly`
+    };
+    out.textContent=R[mode]||'Done.';
+  },600);
+}
+
+// ══════════════════════════════════════════════
+// BOBO
+// ══════════════════════════════════════════════
+function renderBobo(){
+  const fedCount=Object.values(boboFed).filter(Boolean).length;
+  const fc=document.getElementById('bobo-meals');if(fc)fc.textContent=fedCount+'/3';
+  const sched=[{id:'f1',label:'Morning',time:'08:00',icon:'🌅'},{id:'f2',label:'Afternoon',time:'13:00',icon:'☀️'},{id:'f3',label:'Evening',time:'19:00',icon:'🌙'}];
+  const sb=document.getElementById('bobo-sched');
+  if(sb)sb.innerHTML=sched.map(f=>`
+    <div class="ci" onclick="toggleBoboFed('${f.id}')">
+      <div class="cicb ${boboFed[f.id]?'done':''}">${boboFed[f.id]?'✓':''}</div>
+      <span style="font-size:1rem">${f.icon}</span>
+      <span style="font-size:12px;flex:1">${f.label} · ${f.time}</span>
+      ${boboFed[f.id]?'<span style="font-size:10px;color:var(--teal)">Fed ✓</span>':''}
+    </div>`).join('');
+  const mb=document.getElementById('bobo-mood-btns');
+  if(mb)mb.innerHTML=BOBO_MOODS.map((m,idx)=>`<button onclick="setBoboMood(${idx})" class="btn btn-ghost btn-sm" style="font-size:.55rem;${boboMood===m?'border-color:var(--pink);color:var(--pink);':''}">${m}</button>`).join('');
+  const ml=document.getElementById('bobo-med-log');
+  if(ml)ml.innerHTML=boboMedLog.slice(0,5).map(e=>`<div style="font-size:11px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--border)">${e.date} — ${e.note}</div>`).join('');
+  const bn=document.getElementById('bobo-notes');if(bn&&!bn.value)bn.value=LS.get('mj_bobo_notes','');
+  const bf=document.getElementById('bobo-food');if(bf)bf.value=LS.get('mj_bobo_food',110000);
+  const bm=document.getElementById('bobo-med');if(bm)bm.value=LS.get('mj_bobo_med_budget',20000);
+}
+function setBoboMood(idx){boboMood=BOBO_MOODS[idx];LS.set('mj_bobo_mood_'+TODAY_KEY,boboMood);renderBobo();}
+function toggleBoboFed(id){boboFed[id]=!boboFed[id];LS.set('mj_bobo_fed_'+TODAY_KEY,boboFed);renderBobo();if(boboFed[id])toast('Bobo fed 🐱');}
+function resetBoboFed(){boboFed={};LS.set('mj_bobo_fed_'+TODAY_KEY,boboFed);renderBobo();}
+function addBoboMed(){const n=document.getElementById('bobo-med-note').value.trim();if(!n)return;boboMedLog.unshift({date:new Date().toLocaleDateString(),note:n});LS.set('mj_bobo_medlog',boboMedLog);document.getElementById('bobo-med-note').value='';renderBobo();toast('Medical logged 🏥');}
+function saveBoboData(){
+  LS.set('mj_bobo_notes',document.getElementById('bobo-notes')?.value||'');
+  LS.set('mj_bobo_food',parseFloat(document.getElementById('bobo-food')?.value)||110000);
+  LS.set('mj_bobo_med_budget',parseFloat(document.getElementById('bobo-med')?.value)||20000);
+}
+
+// ══════════════════════════════════════════════
+// NEURO
+// ══════════════════════════════════════════════
+function renderNeuro(){
+  const ne=document.getElementById('n-energy');if(ne)ne.value=LS.get('mj_ne_'+TODAY_KEY,5);
+  const nf=document.getElementById('n-focus');if(nf)nf.value=LS.get('mj_nf_'+TODAY_KEY,'');
+  const wl=document.getElementById('n-wins');if(wl)wl.innerHTML=nWins.map((w,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px"><span style="color:var(--gold)">★</span><span style="flex:1">${w}</span><button onclick="deleteWin(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button></div>`).join('');
+  const SIZES={'s':'🟢 Small','m':'🟡 Medium','l':'🔴 Big'};
+  const tl=document.getElementById('n-tasks');if(tl)tl.innerHTML=nTasks.map((t,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${t.done?'rgba(255,255,255,.02)':'var(--card)'};border:1px solid var(--border);border-radius:8px;margin-bottom:5px;cursor:pointer;opacity:${t.done?.5:1}" onclick="toggleNTask(${i})"><span style="font-size:.7rem">${SIZES[t.size]||'🟡'}</span><span style="font-size:11px;flex:1;text-decoration:${t.done?'line-through':'none'}">${t.text}</span><button onclick="event.stopPropagation();deleteNTask(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button></div>`).join('');
+}
+function saveNeuro(){LS.set('mj_ne_'+TODAY_KEY,document.getElementById('n-energy')?.value||5);LS.set('mj_nf_'+TODAY_KEY,document.getElementById('n-focus')?.value||'');}
+function addWin(){const inp=document.getElementById('n-win-inp');if(!inp.value.trim())return;nWins.push(inp.value.trim());LS.set('mj_nwins_'+TODAY_KEY,nWins);inp.value='';renderNeuro();toast('Win recorded 🏆');}
+function deleteWin(i){nWins.splice(i,1);LS.set('mj_nwins_'+TODAY_KEY,nWins);renderNeuro();}
+function addNTask(){const inp=document.getElementById('n-task-inp');if(!inp.value.trim())return;nTasks.push({id:Date.now(),text:inp.value.trim(),size:document.getElementById('n-task-sz').value,done:false});LS.set('mj_ntasks_'+TODAY_KEY,nTasks);inp.value='';renderNeuro();}
+function toggleNTask(i){nTasks[i].done=!nTasks[i].done;LS.set('mj_ntasks_'+TODAY_KEY,nTasks);renderNeuro();}
+function deleteNTask(i){nTasks.splice(i,1);LS.set('mj_ntasks_'+TODAY_KEY,nTasks);renderNeuro();}
+
+// ══════════════════════════════════════════════
+// IDEAS
+// ══════════════════════════════════════════════
+function renderIdeas(){
+  const TYPES=['All','Music','Art','Business','Lyrics','Personal','Other'];
+  const COLS={Music:'#FF6B35',Art:'#9B5DE5',Business:'#E8C547',Lyrics:'#00BBF9',Personal:'#F15BB5',Other:'rgba(255,255,255,.4)'};
+  const ff=document.getElementById('idea-filters');
+  if(ff)ff.innerHTML=TYPES.map(t=>`<button onclick="ideaFilter='${t}';renderIdeas()" class="btn btn-ghost btn-sm" style="font-size:.38rem;${ideaFilter===t?'border-color:var(--gold);color:var(--gold);':''}">${t}</button>`).join('');
+  const filtered=ideaFilter==='All'?ideas:ideas.filter(i=>i.type===ideaFilter);
+  const el=document.getElementById('idea-list');if(!el)return;
+  el.innerHTML=filtered.length?filtered.map(id=>`
+    <div style="background:var(--card);border:1px solid ${(COLS[id.type]||'#E8C547')}18;border-radius:12px;padding:12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+        <div><div style="font-size:12px;font-weight:700">${id.title}</div><div style="display:flex;gap:5px;margin-top:3px"><span class="tag" style="background:${(COLS[id.type]||'#E8C547')}15;color:${COLS[id.type]||'#E8C547'};border:1px solid ${(COLS[id.type]||'#E8C547')}22">${id.type}</span><span style="font-size:10px;color:var(--muted);align-self:center">${id.date}</span></div></div>
+        <button onclick="deleteIdea(${id.id})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button>
+      </div>
+      ${id.body?`<div style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">${id.body}</div>`:''}
+    </div>`).join(''):'<div style="font-size:11px;color:var(--muted);padding:8px">No ideas yet.</div>';
+}
+function addIdea(){
+  const t=document.getElementById('idea-title').value.trim();if(!t)return;
+  ideas.unshift({id:Date.now(),title:t,type:document.getElementById('idea-type').value,body:document.getElementById('idea-body').value.trim(),date:new Date().toLocaleDateString()});
+  LS.set('mj_ideas',ideas);document.getElementById('idea-title').value='';document.getElementById('idea-body').value='';
+  renderIdeas();toast('Idea captured ✦');
+}
+function deleteIdea(id){ideas=ideas.filter(x=>x.id!==id);LS.set('mj_ideas',ideas);renderIdeas();}
+
+// ══════════════════════════════════════════════
+// REFLECT / JOURNAL
+// ══════════════════════════════════════════════
+function renderReflect(){
+  const MOODS=['🌟','😊','😐','😔','💪','🙏','🌊','🔥','💡','❤️'];
+  const rm=document.getElementById('ref-moods');
+  if(rm)rm.innerHTML=MOODS.map(m=>`<button onclick="reflectMood='${m}';renderReflect()" class="btn btn-ghost btn-sm" style="font-size:.85rem;${reflectMood===m?'border-color:var(--teal);background:rgba(0,212,170,.1);':''}">${m}</button>`).join('');
+  const el=document.getElementById('ref-list');if(!el)return;
+  el.innerHTML=reflections.length?reflections.map((r,i)=>`
+    <div class="j-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="font-size:12px;font-weight:700">${r.mood} ${r.title||'Untitled'}</div><div style="font-size:.6rem;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px">${r.date}</div></div>
+        <button onclick="deleteReflect(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer">×</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);line-height:1.6">${r.body.substring(0,120)}${r.body.length>120?'…':''}</div>
+    </div>`).join(''):'<div style="font-size:11px;color:var(--muted);padding:8px">No entries yet.</div>';
+}
+function addReflect(){
+  const b=document.getElementById('ref-body').value.trim();if(!b)return;
+  reflections.unshift({id:Date.now(),title:document.getElementById('ref-title').value.trim(),body:b,mood:reflectMood,date:new Date().toLocaleDateString('en-NG',{weekday:'short',year:'numeric',month:'short',day:'numeric'})});
+  LS.set('mj_reflect',reflections);document.getElementById('ref-body').value='';document.getElementById('ref-title').value='';
+  renderReflect();toast('Entry saved ◎');
+}
+
+// ══════════════════════════════════════════════
+// MUSIC FOLDERS
+// ══════════════════════════════════════════════
+function createMFolder(){const n=prompt('Folder name:');if(!n)return;mFolders.push({id:Date.now(),name:n,desc:'',tracks:[]});LS.set('mj_mfolders',mFolders);renderMFolders();toast('Folder created ✦');}
+function handleMusicUpload(files){if(!files||!files.length)return;Array.from(files).forEach(f=>{const r=new FileReader();r.onload=e=>{mTracks.push({id:Date.now(),name:f.name.replace(/\.[^.]+$/,''),src:e.target.result,genre:'',desc:''});LS.set('mj_mtracks',mTracks);renderMFolders();toast('Uploaded: '+f.name.replace(/\.[^.]+$/,''));};r.readAsDataURL(f);});}
+function renderMFolders(){
+  const el=document.getElementById('mfolders');if(!el)return;
+  const emptyState=document.getElementById('music-empty-state');
+  if(!mFolders.length&&!mTracks.length){
+    el.innerHTML='';
+    if(emptyState)emptyState.style.display='block';
+    return;
+  }
+  if(emptyState)emptyState.style.display='none';
+  let h='';
+  mFolders.forEach(f=>{
+    const tracks=mTracks.filter(t=>f.tracks.includes(t.id));
+    h+=`<div class="folder-row"><span style="font-size:1.2rem">📁</span><div style="flex:1"><div style="font-size:12px;font-weight:700">${f.name}</div>${f.desc?`<div style="font-size:10px;color:var(--muted)">${f.desc}</div>`:''}</div><span style="font-size:10px;color:var(--muted)">${tracks.length} tracks</span></div>
+    ${tracks.map(t=>`<div class="trow" onclick="playUploaded(${mTracks.indexOf(t)})" style="padding-left:24px"><div class="eq"><div class="eqb"></div><div class="eqb"></div><div class="eqb"></div></div><div class="tplay">▶</div><div class="tname">${t.name}</div>${t.genre?`<div class="tmeta">${t.genre}</div>`:''}</div>`).join('')}`;
+  });
+  const uncat=mTracks.filter(t=>!mFolders.some(f=>f.tracks.includes(t.id)));
+  if(uncat.length){
+    h+=`<div style="font-size:.42rem;font-family:'Space Mono',monospace;letter-spacing:3px;color:var(--muted);padding:6px 0;margin-top:4px">UPLOADS</div>`;
+    h+=uncat.map(t=>`<div class="trow" onclick="playUploaded(${mTracks.indexOf(t)})"><div class="eq"><div class="eqb"></div><div class="eqb"></div><div class="eqb"></div></div><div class="tplay">▶</div><div class="tname">${t.name}</div></div>`).join('');
+  }
+  el.innerHTML=h;
+}
+
+// ══════════════════════════════════════════════
+// ART FOLDERS
+// ══════════════════════════════════════════════
+function createAFolder(){const n=prompt('Folder name:');if(!n)return;artFolders.push({id:Date.now(),name:n,desc:'',artworks:[]});LS.set('mj_afolders',artFolders);renderArtFolders();toast('Art folder created 🎨');}
+function handleArtUpload(files){if(!files||!files.length)return;Array.from(files).forEach(f=>{const r=new FileReader();r.onload=e=>{artworks.push({id:Date.now(),name:f.name.replace(/\.[^.]+$/,''),src:e.target.result,desc:''});LS.set('mj_artworks',artworks);renderArtFolders();toast('Art uploaded 🎨');};r.readAsDataURL(f);});}
+function renderArtFolders(){
+  const el=document.getElementById('art-folders');if(!el)return;
+  let h='';
+  artFolders.forEach(f=>{
+    const works=artworks.filter(a=>f.artworks&&f.artworks.includes(a.id));
+    h+=`<div class="folder-row" style="margin-bottom:6px"><span style="font-size:1.2rem">🗂️</span><div style="flex:1;font-size:12px;font-weight:700">${f.name}</div><span style="font-size:10px;color:var(--muted)">${works.length} works</span></div>`;
+    if(works.length){h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${works.map(a=>`<div class="art-thumb"><img src="${a.src}" alt="${a.name}" style="width:100%;height:100%;object-fit:cover"><div class="art-thumb-label">${a.name}</div></div>`).join('')}</div>`;}
+  });
+  // Uploaded artworks not in any folder
+  const uncat=artworks.filter(a=>!artFolders.some(f=>f.artworks&&f.artworks.includes(a.id)));
+  if(uncat.length){
+    h+=`<div style="font-size:.42rem;font-family:'Space Mono',monospace;letter-spacing:3px;color:var(--muted);padding:6px 0">UPLOADS</div>`;
+    h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${uncat.map(a=>`<div class="art-thumb"><img src="${a.src}" alt="${a.name}" style="width:100%;height:100%;object-fit:cover"><div class="art-thumb-label">${a.name}</div></div>`).join('')}</div>`;
+  }
+  el.innerHTML=h;
+}
+
+// ══════════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════════
+function renderNotifs(){
+  const unread=notifs.filter(n=>!n.read).length;
+  const nd=document.getElementById('ndot');if(nd)nd.style.display=unread?'block':'none';
+  const el=document.getElementById('notif-list');if(!el)return;
+  el.innerHTML=notifs.length?notifs.map((n,i)=>`
+    <div onclick="markNotifRead(${i})" style="padding:10px 12px;background:${n.read?'var(--card)':'rgba(232,97,154,.06)'};border:1px solid ${n.read?'var(--border)':'rgba(232,97,154,.18)'};border-radius:10px;margin-bottom:7px;cursor:pointer">
+      <div style="font-size:12px;color:var(--soft)">${n.text}</div>
+    </div>`).join(''):'<div style="font-size:11px;color:var(--muted);padding:8px">All clear ✓</div>';
+}
+function clearNotifs(){notifs=[];LS.set('mj_notifs',notifs);renderNotifs();}
+function markNotifRead(i){if(notifs[i])notifs[i].read=true;LS.set('mj_notifs',notifs);renderNotifs();}
+function addNotif(txt){notifs.unshift({id:Date.now(),text:txt,read:false});if(notifs.length>15)notifs.pop();LS.set('mj_notifs',notifs);const nd=document.getElementById('ndot');if(nd)nd.style.display='block';}
+
+// ══════════════════════════════════════════════
+// SPOTIFY CONNECT
+// ══════════════════════════════════════════════
+function connectSpotify(){toast('Spotify integration coming soon!');addNotif('🎧 Spotify connect attempted — coming soon');}
+
+// ══════════════════════════════════════════════
+// NOTIFICATIONS PERMISSION
+// ══════════════════════════════════════════════
+if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function deleteIncome(i){wealth.income.splice(i,1);LS.set('mj_wealth',wealth);renderWealth();}
+function deleteStock(i){wealth.stocks.splice(i,1);LS.set('mj_wealth',wealth);renderWealth();}
+function deleteGoal(i){goals.splice(i,1);LS.set('mj_goals',goals);renderGoalList();}
+function deleteReflect(i){reflections.splice(i,1);LS.set('mj_reflect',reflections);renderReflect();}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+(function init(){
+  // Affirmation
+  const el=document.getElementById('e-aff');if(el)el.textContent=AFFIRMATIONS[affIdx];
+  // Oracle
+  resetOracle();
+  // Songwriting ideas
+  renderSWIdeas();
+  // Clock
+  tickClock();
+  // Notif dot
+  const unread=notifs.filter(n=>!n.read).length;
+  const nd=document.getElementById('ndot');if(nd)nd.style.display=unread?'block':'none';
+  // Expense date default
+  const expDate=document.getElementById('exp-date');if(expDate)expDate.valueAsDate=TODAY;
+  // Highlight first E nav tab
+  const firstETab=document.querySelector('.nav-tab.e-nav');if(firstETab)firstETab.classList.add('on');
+  // Sync from Supabase on load
+  setTimeout(supaSync, 800);
+})();
+</script>
+</body>
+</html>
